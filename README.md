@@ -34,3 +34,8 @@ No build step or server is required:
 ## Notes on Save Scanning
 
 Raw-buffer TweakDBID scanning can occasionally match quest or loot-table references before an item has been picked up, and newly added Patch 2.51 items without confirmed community TweakDB IDs can always be checked off manually.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
