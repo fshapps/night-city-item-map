@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Night City Iconic Weapons Map & Tracker (Patch 2.51)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0f1115;
+      --bg-surface: #161920;
+      --border-subtle: #2a2f3a;
+      --accent-yellow: #fcee0a;
+      --accent-cyan: #00f0ff;
+      --accent-crimson: #ff2a55;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: #e5e7eb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1115;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2f3a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3d4555;
+    }
+
+    /* Custom Checkbox */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      border-radius: 4px;
+      border: 1.5px solid #4b5563;
+      background-color: #0f1115;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .custom-checkbox:hover {
+      border-color: #fcee0a;
+    }
+    .custom-checkbox:checked {
+      background-color: #fcee0a;
+      border-color: #fcee0a;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 4.5' stroke='%230f1115' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: 12px 12px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-[#0f1115] text-gray-200 select-none">
+
+  <!-- ==================== GLOBAL DRAG-AND-DROP OVERLAY ==================== -->
+  <div
+    id="global-drop-overlay"
+    class="hidden fixed inset-0 z-[100] bg-[#0f1115]/90 backdrop-blur-sm flex items-center justify-center p-6 pointer-events-none"
+  >
+    <div class="max-w-lg w-full rounded-2xl border-2 border-dashed border-[#00f0ff] bg-[#161920]/95 p-10 text-center shadow-2xl">
+      <div class="w-16 h-16 rounded-2xl bg-[#00f0ff]/10 border border-[#00f0ff]/40 flex items-center justify-center mx-auto mb-4 text-[#00f0ff]">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+      </div>
+      <h2 class="text-lg font-bold text-white mb-1.5">Drop <span class="text-[#00f0ff]">sav.dat</span> to Scan Save</h2>
+      <p class="text-xs text-gray-400">
+        100% client-side, offline, and read-only. Your save file never leaves your browser.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="h-[54px] min-h-[54px] w-full bg-[#161920] border-b border-[#2a2f3a] px-3 flex items-center justify-between gap-2 z-30 shrink-0">
+    <!-- Left: Sidebar Toggle + Title + Patch 2.51 Badge + Progress -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button
+        id="toggle-sidebar-btn"
+        type="button"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] text-xs font-semibold text-[#fcee0a] transition shrink-0"
+        aria-label="Toggle Checklist Sidebar"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span class="hidden sm:inline">Checklist</span>
+      </button>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+          Night City <span class="text-[#fcee0a]">Iconic Weapons</span> Tracker
+        </h1>
+        <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-[#00f0ff]/15 border border-[#00f0ff]/40 text-[10px] font-bold text-[#00f0ff] shrink-0">
+          Patch 2.51
+        </span>
+      </div>
+
+      <!-- Live Progress Bar & Counter -->
+      <div class="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0f1115] border border-[#2a2f3a] shrink-0">
+        <span id="top-progress-label" class="text-[11px] font-semibold text-[#fcee0a] whitespace-nowrap">0 / 0 Collected</span>
+        <div class="w-20 h-1.5 rounded-full bg-[#161920] border border-[#2a2f3a] overflow-hidden">
+          <div id="top-progress-bar" class="h-full bg-[#fcee0a] transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Import sav.dat (primary accent) + Set Map URL + External Map Links -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button
+        id="open-save-modal-btn"
+        type="button"
+        class="px-3 py-1.5 rounded-md bg-[#00f0ff] hover:bg-[#00d8e6] text-[#0f1115] text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
+        title="Import a Cyberpunk 2077 sav.dat file to auto-check found Iconics"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Import <span class="hidden sm:inline">sav.dat</span></span>
+      </button>
+
+      <button
+        id="open-url-modal-btn"
+        type="button"
+        class="px-2.5 py-1.5 rounded-md bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] hover:border-[#fcee0a] text-gray-200 hover:text-[#fcee0a] text-xs font-medium transition flex items-center gap-1.5"
+        title="Paste a custom MapGenie URL with ?catIds=... to auto-filter"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <span class="hidden md:inline">Set Map URL</span>
+      </button>
+
+      <a
+        href="https://mapgenie.io/cyberpunk-2077/maps/night-city"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden sm:flex px-2.5 py-1.5 rounded-md bg-[#fcee0a] hover:bg-[#e5d809] text-[#0f1115] text-xs font-semibold transition items-center gap-1"
+      >
+        <span>MapGenie</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        href="https://maps.piggyback.com/cyberpunk-2077/maps/night-city"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden xl:flex px-2.5 py-1.5 rounded-md bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] text-gray-200 hover:text-white text-xs font-medium transition items-center gap-1"
+      >
+        <span>Piggyback</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SPLIT-SCREEN WORKSPACE ==================== -->
+  <div class="relative flex flex-1 w-full overflow-hidden" style="height: calc(100vh - 54px);">
+
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" class="hidden fixed inset-0 top-[54px] bg-black/60 z-20 md:hidden"></div>
+
+    <!-- ==================== COLLAPSIBLE LEFT SIDEBAR (380-420px) ==================== -->
+    <aside
+      id="sidebar"
+      class="flex flex-col w-[400px] min-w-[360px] max-w-[92vw] h-full bg-[#161920] border-r border-[#2a2f3a] z-30 transition-all duration-200 ease-out absolute md:relative left-0 top-0 shrink-0"
+    >
+      <!-- Mobile/Tablet Progress Header -->
+      <div class="lg:hidden p-3 border-b border-[#2a2f3a] bg-[#0f1115]/60">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold text-gray-200">Collection Progress</span>
+          <span id="mobile-progress-label" class="font-semibold text-[#fcee0a]">0 / 0 Collected</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[#0f1115] border border-[#2a2f3a] overflow-hidden">
+          <div id="mobile-progress-bar" class="h-full bg-[#fcee0a] transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Save-Synced Status Banner -->
+      <div id="save-sync-bar" class="hidden px-3 py-2 border-b border-[#00f0ff]/30 bg-[#00f0ff]/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 text-[11px] text-[#00f0ff] font-medium truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00f0ff] shrink-0"></span>
+          <span id="save-sync-text" class="truncate">Save Synced</span>
+        </div>
+        <button
+          id="clear-save-sync-btn"
+          type="button"
+          class="text-[10px] text-gray-300 hover:text-white underline shrink-0"
+          title="Clear save sync badges (keeps checkboxes)"
+        >
+          Clear Badges
+        </button>
+      </div>
+
+      <!-- Search & Filter Controls -->
+      <div class="p-3 border-b border-[#2a2f3a] space-y-2 bg-[#161920]">
+        <!-- Instant Search Input -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search weapon, quest, district, notes..."
+            class="w-full pl-8 pr-7 py-1.5 rounded-md bg-[#0f1115] border border-[#2a2f3a] focus:border-[#fcee0a] focus:outline-none text-xs text-white placeholder-gray-500"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs"
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Filter Row: District + Granular Weapon Type -->
+        <div class="grid grid-cols-2 gap-2">
+          <select
+            id="district-filter"
+            aria-label="Filter by District"
+            class="w-full px-2 py-1.5 rounded-md bg-[#0f1115] border border-[#2a2f3a] focus:border-[#fcee0a] focus:outline-none text-xs text-gray-200"
+          >
+            <option value="all">All Districts</option>
+            <option value="Watson">Watson</option>
+            <option value="Westbrook">Westbrook</option>
+            <option value="City Center">City Center</option>
+            <option value="Heywood">Heywood</option>
+            <option value="Santo Domingo">Santo Domingo</option>
+            <option value="Pacifica">Pacifica</option>
+            <option value="Badlands">Badlands</option>
+            <option value="Dogtown">Dogtown (PL)</option>
+            <option value="Special/Rewards">Special/Rewards</option>
+          </select>
+
+          <select
+            id="type-filter"
+            aria-label="Filter by Weapon Type"
+            class="w-full px-2 py-1.5 rounded-md bg-[#0f1115] border border-[#2a2f3a] focus:border-[#fcee0a] focus:outline-none text-xs text-gray-200"
+          >
+            <option value="all">All Types</option>
+            <option value="Pistol">Pistol</option>
+            <option value="Revolver">Revolver</option>
+            <option value="SMG">SMG</option>
+            <option value="Assault Rifle">Assault Rifle</option>
+            <option value="Precision Rifle">Precision Rifle</option>
+            <option value="Sniper Rifle">Sniper Rifle</option>
+            <option value="Shotgun">Shotgun</option>
+            <option value="LMG">LMG</option>
+            <option value="Katana/Sword">Katana/Sword</option>
+            <option value="Knife/Axe">Knife/Axe</option>
+            <option value="Blunt/Club">Blunt/Club</option>
+            <option value="Grenade">Grenade</option>
+          </select>
+        </div>
+
+        <!-- Toggle Pills Row: Missable Only + Hide Collected + In Save Only -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="missable-toggle-btn"
+              type="button"
+              class="px-2 py-1 rounded-md text-[11px] font-medium border border-[#2a2f3a] bg-[#0f1115] text-gray-300 hover:border-[#ff2a55] hover:text-white transition flex items-center gap-1"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-[#ff2a55]"></span>
+              <span>Missable Only</span>
+            </button>
+
+            <button
+              id="hide-collected-btn"
+              type="button"
+              class="px-2 py-1 rounded-md text-[11px] font-medium border border-[#2a2f3a] bg-[#0f1115] text-gray-300 hover:border-[#fcee0a] hover:text-white transition"
+            >
+              Hide Collected
+            </button>
+
+            <button
+              id="in-save-only-btn"
+              type="button"
+              disabled
+              class="px-2 py-1 rounded-md text-[11px] font-medium border border-[#2a2f3a] bg-[#0f1115] text-gray-500 opacity-50 cursor-not-allowed transition"
+              title="Import a sav.dat file to enable this filter"
+            >
+              In Save Only
+            </button>
+          </div>
+
+          <span id="visible-count" class="text-[11px] text-gray-400 shrink-0 ml-auto">0 shown</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Weapon Checklist -->
+      <div id="weapon-list" class="flex-1 overflow-y-auto p-2.5 space-y-2 select-text">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Sidebar Footer: Reset Progress -->
+      <div class="p-2.5 border-t border-[#2a2f3a] bg-[#0f1115]/80 flex items-center justify-between">
+        <span class="text-[11px] text-gray-500">Schema v2 • Saved locally</span>
+        <button
+          id="reset-btn"
+          type="button"
+          class="px-2.5 py-1 rounded-md bg-[#161920] hover:bg-[#ff2a55]/15 border border-[#2a2f3a] hover:border-[#ff2a55]/60 text-[11px] font-medium text-gray-300 hover:text-[#ff2a55] transition"
+        >
+          Reset Progress
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN MAP PANE ==================== -->
+    <main class="relative flex-1 flex flex-col h-full bg-[#0f1115] overflow-hidden">
+      <!-- Dismissible Quick-Filter Instruction Banner -->
+      <div
+        id="map-instruction-banner"
+        class="w-full bg-[#161920] border-b border-[#fcee0a]/40 px-3.5 py-2 flex items-center justify-between gap-3 z-20 shrink-0"
+      >
+        <div class="flex items-center gap-2 text-xs text-gray-200 leading-snug">
+          <span class="w-2 h-2 rounded-full bg-[#fcee0a] shrink-0"></span>
+          <span>
+            To show <strong class="text-[#fcee0a]">ONLY Iconic Weapons</strong> on MapGenie:
+            Click <strong class="text-white">Hide All</strong> → <strong class="text-white">Collectibles</strong> → <strong class="text-[#fcee0a]">Iconic Weapon</strong>.
+            <button id="banner-set-url-btn" type="button" class="ml-1.5 underline text-[#00f0ff] hover:text-white font-medium">Set Filtered Map URL</button>
+          </span>
+        </div>
+        <button
+          id="dismiss-banner-btn"
+          type="button"
+          class="px-2 py-0.5 rounded bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] text-gray-400 hover:text-white text-xs transition shrink-0"
+          aria-label="Dismiss instruction banner"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Map Container -->
+      <div class="relative flex-1 w-full h-full overflow-hidden">
+        <!-- Fallback Overlay Behind Iframe -->
+        <div class="absolute inset-0 z-0 flex items-center justify-center p-6 pointer-events-none">
+          <div class="max-w-md w-full rounded-xl bg-[#161920] border border-[#2a2f3a] p-6 text-center shadow-xl pointer-events-auto">
+            <div class="w-10 h-10 rounded-lg bg-[#0f1115] border border-[#2a2f3a] flex items-center justify-center mx-auto mb-3 text-[#fcee0a]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+              </svg>
+            </div>
+            <h2 class="text-sm font-semibold text-white mb-1.5">Night City Interactive Map</h2>
+            <p class="text-xs text-gray-400 leading-relaxed mb-4">
+              If your browser or sandbox blocks embedded iframes, open the interactive Night City map directly in a new tab:
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <a
+                href="https://mapgenie.io/cyberpunk-2077/maps/night-city"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3.5 py-2 rounded-md bg-[#fcee0a] hover:bg-[#e5d809] text-[#0f1115] text-xs font-semibold transition"
+              >
+                Open MapGenie ↗
+              </a>
+              <a
+                href="https://maps.piggyback.com/cyberpunk-2077/maps/night-city"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3.5 py-2 rounded-md bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] text-gray-200 text-xs font-medium transition"
+              >
+                Piggyback Official Map ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Embedded MapGenie Interactive Map -->
+        <iframe
+          id="map-iframe"
+          src="https://mapgenie.io/cyberpunk-2077/maps/night-city"
+          style="width:100%; height:100%; border:0; position:relative; z-index:10;"
+          allowfullscreen
+          loading="lazy"
+          title="Night City Interactive Map"
+        ></iframe>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== SAVE FILE IMPORT MODAL ==================== -->
+  <div id="save-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-xl bg-[#161920] border border-[#2a2f3a] p-5 shadow-2xl select-text">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#00f0ff]"></span>
+          <h3 class="text-sm font-bold text-white">Import Cyberpunk 2077 Save (<code class="text-[#00f0ff]">sav.dat</code>)</h3>
+        </div>
+        <button id="close-save-modal-btn" type="button" class="text-gray-400 hover:text-white text-sm px-1">✕</button>
+      </div>
+
+      <p class="text-xs text-gray-400 leading-relaxed mb-3">
+        100% client-side, offline, and read-only. Parses <code class="text-gray-200">CSAV</code> / <code class="text-gray-200">FZLC</code> chunks (compressed &amp; uncompressed) in your browser and scans for both <code class="text-[#00f0ff]">Items.Preset_</code> (owned) and <code class="text-[#f59e0b]">Items.Recipe_</code> (crafting spec) TweakDBIDs.
+      </p>
+
+      <!-- Import Mode Selector -->
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <label class="flex items-start gap-2 p-2.5 rounded-lg bg-[#0f1115] border border-[#2a2f3a] cursor-pointer hover:border-[#00f0ff]/60 transition">
+          <input type="radio" name="import-mode" value="replace" checked class="mt-0.5 accent-[#00f0ff]" />
+          <div>
+            <div class="text-xs font-semibold text-white">Replace current checklist</div>
+            <div class="text-[10px] text-gray-400">Exact snapshot of this save</div>
+          </div>
+        </label>
+        <label class="flex items-start gap-2 p-2.5 rounded-lg bg-[#0f1115] border border-[#2a2f3a] cursor-pointer hover:border-[#00f0ff]/60 transition">
+          <input type="radio" name="import-mode" value="merge" class="mt-0.5 accent-[#00f0ff]" />
+          <div>
+            <div class="text-xs font-semibold text-white">Merge with current checklist</div>
+            <div class="text-[10px] text-gray-400">Keeps manually checked items</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Drop Zone -->
+      <div
+        id="modal-drop-zone"
+        class="rounded-xl border-2 border-dashed border-[#2a2f3a] hover:border-[#00f0ff] bg-[#0f1115] p-5 text-center transition cursor-pointer mb-3"
+      >
+        <input id="save-file-input" type="file" accept=".dat,*" class="hidden" />
+        <div class="w-10 h-10 rounded-lg bg-[#161920] border border-[#2a2f3a] flex items-center justify-center mx-auto mb-2 text-[#00f0ff]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <div class="text-xs font-semibold text-white mb-1">Drag &amp; drop <span class="text-[#00f0ff]">sav.dat</span> here</div>
+        <div class="text-[11px] text-gray-400 mb-3">or click to browse your computer</div>
+        <div class="flex items-center justify-center gap-2">
+          <button
+            id="browse-save-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-md bg-[#00f0ff] hover:bg-[#00d8e6] text-[#0f1115] text-xs font-semibold transition"
+          >
+            Browse sav.dat
+          </button>
+          <button
+            id="demo-scan-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-md bg-[#161920] hover:bg-[#1f242f] border border-[#2a2f3a] text-gray-200 text-xs font-medium transition"
+          >
+            Demo / Test Scan
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="scan-progress-container" class="hidden mb-3 p-3 rounded-lg bg-[#0f1115] border border-[#2a2f3a]">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span id="scan-status-text" class="text-[#00f0ff] font-medium">Reading CSAV header...</span>
+          <span id="scan-percent-text" class="text-gray-300 font-semibold">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[#161920] border border-[#2a2f3a] overflow-hidden">
+          <div id="scan-progress-bar" class="h-full bg-[#00f0ff] transition-all duration-150" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Error Box -->
+      <div id="scan-error-box" class="hidden mb-3 p-3 rounded-lg bg-[#ff2a55]/10 border border-[#ff2a55]/50 text-xs text-[#ff2a55]"></div>
+
+      <!-- Results Summary + Collapsible Parser Debug Readout -->
+      <div id="scan-results-box" class="hidden mb-3 p-3.5 rounded-lg bg-[#0f1115] border border-[#00f0ff]/40 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-white">Scan Complete</span>
+          <span id="res-meta-badge" class="text-[10px] px-2 py-0.5 rounded bg-[#161920] border border-[#2a2f3a] text-gray-300">CSAV</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="p-2 rounded bg-[#161920] border border-[#2a2f3a]">
+            <div id="res-preset-count" class="text-base font-bold text-[#00f0ff]">0</div>
+            <div class="text-[10px] text-gray-400">In Save</div>
+          </div>
+          <div class="p-2 rounded bg-[#161920] border border-[#2a2f3a]">
+            <div id="res-recipe-count" class="text-base font-bold text-[#f59e0b]">0</div>
+            <div class="text-[10px] text-gray-400">Spec Only</div>
+          </div>
+          <div class="p-2 rounded bg-[#161920] border border-[#2a2f3a]">
+            <div id="res-missing-count" class="text-base font-bold text-[#fcee0a]">0</div>
+            <div class="text-[10px] text-gray-400">Missing</div>
+          </div>
+          <div class="p-2 rounded bg-[#161920] border border-[#2a2f3a]">
+            <div id="res-duration" class="text-base font-bold text-gray-200">0ms</div>
+            <div class="text-[10px] text-gray-400">Duration</div>
+          </div>
+        </div>
+
+        <!-- Collapsible Parser Debug Readout -->
+        <details id="debug-readout-details" class="rounded-lg bg-[#161920] border border-[#2a2f3a] p-2.5 text-xs">
+          <summary class="cursor-pointer font-semibold text-[#00f0ff] hover:text-white flex items-center justify-between">
+            <span>Parser Debug Readout</span>
+            <span id="debug-summary-pill" class="text-[10px] text-gray-400 font-normal">0 chunks</span>
+          </summary>
+          <div class="mt-2.5 space-y-2.5">
+            <!-- Technical Telemetry Grid -->
+            <div id="debug-telemetry" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] bg-[#0f1115] p-2 rounded border border-[#2a2f3a]">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Transparency Note -->
+            <div class="text-[10px] text-gray-400 bg-[#0f1115] border border-[#2a2f3a] rounded p-2 leading-relaxed">
+              <strong class="text-gray-200">Note:</strong> Raw-buffer TweakDBID scanning can occasionally match quest or loot-table references before an item is picked up. Any Patch 2.51 Iconic IDs not yet confirmed in a community TweakDB dump can always be checked off manually.
+            </div>
+
+            <!-- Itemized Matched Weapons Table -->
+            <div class="max-h-44 overflow-y-auto rounded border border-[#2a2f3a] bg-[#0f1115]">
+              <table class="w-full text-left border-collapse text-[10px]">
+                <thead class="sticky top-0 bg-[#161920] text-gray-400 border-b border-[#2a2f3a]">
+                  <tr>
+                    <th class="py-1.5 px-2 font-semibold">Weapon</th>
+                    <th class="py-1.5 px-2 font-semibold">Match</th>
+                    <th class="py-1.5 px-2 font-semibold">TweakDB String</th>
+                    <th class="py-1.5 px-2 font-semibold">8-Byte Hex ID</th>
+                  </tr>
+                </thead>
+                <tbody id="debug-matches-tbody" class="divide-y divide-[#2a2f3a]/60 font-mono">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            id="res-close-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-md bg-[#161920] hover:bg-[#1f242f] border border-[#2a2f3a] text-xs text-gray-200 font-medium transition"
+          >
+            Done
+          </button>
+          <button
+            id="res-show-missing-btn"
+            type="button"
+            class="px-3.5 py-1.5 rounded-md bg-[#fcee0a] hover:bg-[#e5d809] text-xs text-[#0f1115] font-semibold transition"
+          >
+            Show Only Missing
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Help: Where to find sav.dat -->
+      <details class="rounded-lg bg-[#0f1115] border border-[#2a2f3a] p-2.5 text-xs">
+        <summary class="cursor-pointer font-semibold text-gray-300 hover:text-white">
+          Where do I find my <code class="text-[#fcee0a]">sav.dat</code> file?
+        </summary>
+        <ul class="mt-2 space-y-1.5 text-[11px] text-gray-400 list-disc pl-4">
+          <li><strong class="text-gray-200">Windows:</strong> <code class="text-gray-300">%UserProfile%\Saved Games\CD Projekt Red\Cyberpunk 2077\ManualSave-X\sav.dat</code></li>
+          <li><strong class="text-gray-200">Linux / Steam Deck (Proton):</strong> <code class="text-gray-300">~/.local/share/Steam/steamapps/compatdata/1091500/pfx/drive_c/users/steamuser/Saved Games/CD Projekt Red/Cyberpunk 2077/</code></li>
+          <li><strong class="text-gray-200">Steam Cloud / GeForce NOW:</strong> Download your latest <code class="text-gray-300">sav.dat</code> from <code class="text-gray-300">store.steampowered.com/account/remotestorage</code>.</li>
+          <li><strong class="text-gray-200">GOG Galaxy:</strong> Open Cyberpunk 2077 → <em>Extras</em> → <em>Saves backup</em>.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM FILTERED MAP URL MODAL ==================== -->
+  <div id="url-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-[#161920] border border-[#2a2f3a] p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-bold text-white">Set Filtered Map URL</h3>
+        <button id="close-url-modal-btn" type="button" class="text-gray-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-gray-400 leading-relaxed mb-3">
+        Paste a custom MapGenie URL (for example, one with <code class="text-[#fcee0a] bg-[#0f1115] px-1 py-0.5 rounded">?catIds=...</code> after filtering to Iconic Weapons) to load it automatically.
+      </p>
+      <input
+        id="custom-url-input"
+        type="url"
+        placeholder="https://mapgenie.io/cyberpunk-2077/maps/night-city?catIds=..."
+        class="w-full px-3 py-2 rounded-md bg-[#0f1115] border border-[#2a2f3a] focus:border-[#fcee0a] focus:outline-none text-xs text-white placeholder-gray-500 mb-4"
+      />
+      <div class="flex items-center justify-between gap-2">
+        <button
+          id="reset-url-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-md bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] text-xs text-gray-300 font-medium transition"
+        >
+          Reset to Default
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            id="cancel-url-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-md bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] text-xs text-gray-300 font-medium transition"
+          >
+            Cancel
+          </button>
+          <button
+            id="save-url-btn"
+            type="button"
+            class="px-3.5 py-1.5 rounded-md bg-[#fcee0a] hover:bg-[#e5d809] text-xs text-[#0f1115] font-semibold transition"
+          >
+            Save &amp; Load
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-xl bg-[#161920] border border-[#2a2f3a] p-5 shadow-2xl">
+      <h3 class="text-sm font-bold text-white mb-1.5">Reset Collection Progress?</h3>
+      <p class="text-xs text-gray-400 leading-relaxed mb-4">
+        This will uncheck all collected Iconic weapons stored in your browser. This action cannot be undone.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button
+          id="cancel-reset-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-md bg-[#0f1115] hover:bg-[#1f242f] border border-[#2a2f3a] text-xs text-gray-300 font-medium transition"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirm-reset-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-md bg-[#ff2a55] hover:bg-[#e12248] text-xs text-white font-semibold transition"
+        >
+          Reset Progress
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ==================== AUDITED PATCH 2.5 / 2.51 ICONIC WEAPONS DATASET ====================
+    // Each weapon uses a stable slug ID, accurate district/subdistrict, granular type,
+    // missable flag, and explicit presetIds + recipeIds for dual TweakDBID scanning.
+    const WEAPONS = [
+      // --- BASE GAME: PISTOLS & REVOLVERS ---
+      { id: 'dying-night', name: 'Dying Night', type: 'Pistol', subtype: 'Power Pistol', district: 'Watson', landmark: 'Little China — Megabuilding H10 (2nd Amendment)', missable: false, presetIds: ['Items.Preset_Lexington_Wilson'], recipeIds: [], steps: ['Wait for Robert Wilson to text you early in Act 1 to start "The Gun".', 'Visit his 2nd Amendment shop in Megabuilding H10 and claim it for free.'] },
+      { id: 'lexington-xmod2', name: 'Lexington x-MOD2', type: 'Pistol', subtype: 'Power Pistol', district: 'Watson', landmark: 'Little China — Megabuilding H10 (Shoot to Thrill)', missable: true, presetIds: ['Items.Preset_Lexington_Shooting_Competition'], recipeIds: [], steps: ['Accept Wilson\'s side job "Shoot to Thrill" in Megabuilding H10.', 'Score 1st place in the shooting competition. If you lose, it is gone forever.'] },
+      { id: 'chaos', name: 'Chaos', type: 'Pistol', subtype: 'Tech Pistol', district: 'Watson', landmark: 'Northside — All Foods Plant', missable: true, presetIds: ['Items.Preset_Kenshin_Royce'], recipeIds: [], steps: ['During Act 1\'s "The Pickup", side against Maelstrom.', 'Kill Royce during the escape and loot his body.'] },
+      { id: 'kongou', name: 'Kongou', type: 'Pistol', subtype: 'Power Pistol', district: 'Watson', landmark: 'Arasaka Waterfront — Konpeki Plaza Penthouse', missable: false, presetIds: ['Items.Preset_Liberty_Yorinobu'], recipeIds: [], steps: ['During Act 1\'s "The Heist", infiltrate Yorinobu\'s penthouse in Konpeki Plaza.', 'Grab it from Yorinobu\'s bedside table before escaping.'] },
+      { id: 'plan-b', name: 'Plan B', type: 'Pistol', subtype: 'Power Pistol', district: 'Badlands', landmark: 'East Landfill (near Medeski Fuel Station)', missable: false, presetIds: ['Items.Preset_Liberty_Dex'], recipeIds: [], steps: ['In Act 2, travel to the landfill in Badlands East.', 'Locate Dexter DeShawn\'s corpse and loot it directly from him.'] },
+      { id: 'la-chingona-dorada', name: 'La Chingona Dorada', type: 'Pistol', subtype: 'Power Pistol', district: 'Heywood', landmark: 'The Glen — El Coyote Cojo', missable: true, presetIds: ['Items.Preset_Nue_Jackie'], recipeIds: [], steps: ['At the end of "The Heist", send Jackie\'s body to his family.', 'Complete "Heroes", skip 24 hours, and loot both pistols from his ofrenda.'] },
+      { id: 'lizzie', name: 'Lizzie', type: 'Pistol', subtype: 'Tech Pistol', district: 'Watson', landmark: 'Kabuki — Lizzie\'s Bar Basement', missable: false, presetIds: ['Items.Preset_Omaha_Suzie'], recipeIds: [], steps: ['In Act 2, head to the basement of Lizzie\'s Bar in Kabuki.', 'Pick it up from the table in the side room next to Judy\'s server room.'] },
+      { id: 'skippy', name: 'Skippy', type: 'Pistol', subtype: 'Smart Pistol', district: 'Heywood', landmark: 'Vista del Rey Alley', missable: true, presetIds: ['Items.Preset_Yukimura_Skippy'], recipeIds: [], steps: ['Go to the marked side-job alley in Vista del Rey, Heywood.', 'Loot it from the body next to the dumpster (keep it if you don\'t want to lose it to Regina).'] },
+      { id: 'genjiroh', name: 'Genjiroh', type: 'Pistol', subtype: 'Smart Pistol', district: 'Westbrook', landmark: 'North Oak — Arasaka Estate / Play It Safe', missable: false, presetIds: ['Items.Preset_Yukimura_Kiji'], recipeIds: [], steps: ['During "Play It Safe", take the elevator to Floor 21 and enter code 2906.', 'Or grab a copy anytime on a desk inside the Arasaka Estate in North Oak.'] },
+      { id: 'malorian-3516', name: 'Malorian Arms 3516', type: 'Pistol', subtype: 'Power Pistol', district: 'Watson', landmark: 'Northside — Ebunike Ship', missable: false, presetIds: ['Items.Preset_Silverhand_3516'], recipeIds: [], steps: ['Play Johnny\'s side job "Chippin\' In" in Act 3.', 'Defeat Jeremiah Grayson on the Ebunike ship to obtain it.'] },
+      { id: 'apparition', name: 'Apparition', type: 'Pistol', subtype: 'Tech Pistol', district: 'City Center', landmark: 'Corpo Lifepath Only — War Pigs', missable: true, presetIds: ['Items.Preset_Kenshin_Frank'], recipeIds: [], steps: ['Requires the Corpo lifepath.', 'In Act 2, complete "War Pigs", kill Frank Nostra, and loot his body.'] },
+      { id: 'pride', name: 'Pride', type: 'Pistol', subtype: 'Power Pistol', district: 'City Center', landmark: 'Arasaka Tower (Rogue Ending)', missable: true, presetIds: ['Items.Preset_Liberty_Rogue'], recipeIds: [], steps: ['Choose Rogue\'s ending ("Knockin\' on Heaven\'s Door").', 'Pick it up during the Adam Smasher boss fight and select "One More Gig" after credits.'] },
+      { id: 'death-and-taxes', name: 'Death and Taxes', type: 'Pistol', subtype: 'Power Pistol', district: 'Westbrook', landmark: 'Japantown — Clouds (Maiko\'s Office)', missable: false, presetIds: ['Items.Preset_Nue_Maiko'], recipeIds: [], steps: ['Play Judy\'s side job "Ex-Factor" or "Pisces".', 'Pick it up from the coffee table inside Maiko\'s office at Clouds.'] },
+      { id: 'seraph', name: 'Seraph', type: 'Pistol', subtype: 'Power Pistol', district: 'Heywood', landmark: 'Padre\'s Fixer Reward (Stash)', missable: false, presetIds: ['Items.Preset_Liberty_Padre'], recipeIds: [], steps: ['Complete all 11 of Padre\'s gigs in Heywood.', 'Collect it from V\'s apartment Stash.'] },
+      { id: 'comrades-hammer', name: 'Comrade\'s Hammer', type: 'Revolver', subtype: 'Tech Revolver', district: 'Santo Domingo', landmark: 'Arroyo — Suspected Organized Crime', missable: false, presetIds: ['Items.Preset_Burya_Comrade'], recipeIds: ['Items.Recipe_Preset_Burya_Comrade'], steps: ['Clear the Suspected Organized Crime Activity in Arroyo.', 'Loot the crafting spec from Darius Miles and craft it.'] },
+      { id: 'crash', name: 'Crash', type: 'Revolver', subtype: 'Power Revolver', district: 'Badlands', landmark: 'Red Peaks — River\'s Trailer Park', missable: true, presetIds: ['Items.Preset_Overture_River'], recipeIds: [], steps: ['Complete River Ward\'s questline ending with "Following the River".', 'Receive it directly from River at the end of the quest.'] },
+      { id: 'archangel', name: 'Archangel', type: 'Revolver', subtype: 'Power Revolver', district: 'Westbrook', landmark: 'Kerry Eurodyne Questline (A Like Supreme)', missable: true, presetIds: ['Items.Preset_Overture_Kerry'], recipeIds: [], steps: ['Progress Kerry Eurodyne\'s questline through "A Like Supreme".', 'Accept it from Kerry after the Samurai reunion concert.'] },
+      { id: 'amnesty', name: 'Amnesty', type: 'Revolver', subtype: 'Power Revolver', district: 'Badlands', landmark: 'Aldecaldos Camp (Star Ending)', missable: true, presetIds: ['Items.Preset_Overture_Cassidy'], recipeIds: [], steps: ['Choose the Aldecaldos ending ("We Gotta Live Together").', 'Beat Cassidy\'s bottle-shooting challenge at the camp and finish the ending.'] },
+      { id: 'doom-doom', name: 'Doom Doom', type: 'Revolver', subtype: 'Power Revolver', district: 'Watson', landmark: 'Northside — Totentanz Club', missable: true, presetIds: ['Items.Preset_Nova_Doom_Doom'], recipeIds: [], steps: ['Keep Dum Dum alive during Act 1\'s "The Pickup".', 'During Act 3\'s "Second Conflict", kill Dum Dum at Totentanz and loot his body.'] },
+
+      // --- BASE GAME: SMGS, RIFLES & SHOTGUNS ---
+      { id: 'fenrir', name: 'Fenrir', type: 'SMG', subtype: 'Power SMG', district: 'Watson', landmark: 'Northside — Docks (Sacrum Profanum)', missable: false, presetIds: ['Items.Preset_Saratoga_Maelstrom'], recipeIds: [], steps: ['Start "Sacrum Profanum" (Losing My Religion) at the Northside docks.', 'Grab it off the workbench next to the captive monk.'] },
+      { id: 'buzzsaw', name: 'Buzzsaw', type: 'SMG', subtype: 'Power SMG', district: 'Watson', landmark: 'Northside — Underground SOCA', missable: false, presetIds: ['Items.Preset_Pulsar_Buzzsaw'], recipeIds: ['Items.Recipe_Preset_Pulsar_Buzzsaw'], steps: ['Clear the underground Suspected Organized Crime Activity in Northside.', 'Loot the crafting spec from Yelena Sidorova and craft it.'] },
+      { id: 'problem-solver', name: 'Problem Solver', type: 'SMG', subtype: 'Power SMG', district: 'Badlands', landmark: 'Wraith Camp (Riders on the Storm)', missable: false, presetIds: ['Items.Preset_Saratoga_Raffen'], recipeIds: [], steps: ['Play Panam\'s side job "Riders on the Storm".', 'Loot it from the Raffen Shiv guard near the Wraith camp entrance.'] },
+      { id: 'shingen-mk5', name: 'Prototype: Shingen Mark V', type: 'SMG', subtype: 'Smart SMG', district: 'Santo Domingo', landmark: 'Arroyo — Arasaka Industrial Park', missable: false, presetIds: ['Items.Preset_Shingen_Prototype'], recipeIds: [], steps: ['Infiltrate Arasaka Industrial Park in Arroyo (or during "Gimme Danger").', 'Disarm the laser mine inside container 667 in loading bay 4 and loot it.'] },
+      { id: 'yinglong', name: 'Yinglong', type: 'SMG', subtype: 'Smart SMG', district: 'Heywood', landmark: 'Wellsprings — SOCA', missable: false, presetIds: ['Items.Preset_Dian_Yinglong'], recipeIds: ['Items.Recipe_Preset_Dian_Yinglong'], steps: ['Clear the Suspected Organized Crime Activity in Wellsprings.', 'Loot the crafting spec from Denzel Cryer and craft it.'] },
+      { id: 'psalm-11-6', name: 'Psalm 11:6', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Watson', landmark: 'Northside — Docks SOCA', missable: false, presetIds: ['Items.Preset_Copperhead_Genesis'], recipeIds: ['Items.Recipe_Preset_Copperhead_Genesis'], steps: ['Clear the Suspected Organized Crime Activity in Northside.', 'Loot the crafting spec from Tom Ayer and craft it.'] },
+      { id: 'divided-we-stand', name: 'Divided We Stand', type: 'Assault Rifle', subtype: 'Smart Assault Rifle', district: 'Santo Domingo', landmark: 'Rancho Coronado — Stadium Love', missable: true, presetIds: ['Items.Preset_Sidewinder_Divided'], recipeIds: [], steps: ['Start "Stadium Love" in Rancho Coronado.', 'Win the 6th Street shooting contest—or kill the gang and take it from the table.'] },
+      { id: 'moron-labe', name: 'Moron Labe', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Pacifica', landmark: 'West Wind Estate — SOCA', missable: false, presetIds: ['Items.Preset_Ajax_Moron'], recipeIds: ['Items.Recipe_Preset_Ajax_Moron'], steps: ['Clear the Suspected Organized Crime Activity in West Wind Estate.', 'Loot the crafting spec from Anton Kolev and craft it.'] },
+      { id: 'prejudice', name: 'Prejudice', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'City Center', landmark: 'Rogue Ending (For Whom the Bell Tolls)', missable: true, presetIds: ['Items.Preset_Masamune_Rogue'], recipeIds: [], steps: ['Choose Rogue\'s ending ("For Whom the Bell Tolls").', 'Grab it from the weapon table behind the bar in the Afterlife before leaving.'] },
+      { id: 'widow-maker', name: 'Widow Maker', type: 'Precision Rifle', subtype: 'Tech Precision Rifle', district: 'Badlands', landmark: 'Raffen Shiv Cave (Ghost Town)', missable: true, presetIds: ['Items.Preset_Achilles_Nash'], recipeIds: [], steps: ['Agree to help Panam get revenge on Nash during "Ghost Town".', 'Kill Nash in the cave hideout and loot his body.'] },
+      { id: 'hypercritical', name: 'Hypercritical', type: 'Precision Rifle', subtype: 'Power Precision Rifle', district: 'Watson', landmark: 'Kabuki — Gig: Concrete Cage Trap', missable: false, presetIds: ['Items.Preset_Kolac_Tiny_Mike'], recipeIds: [], steps: ['Play Regina\'s gig "Concrete Cage Trap" in Kabuki.', 'Loot it from the bathroom counter inside Tiny Mike\'s hideout.'] },
+      { id: 'overwatch', name: 'Overwatch', type: 'Sniper Rifle', subtype: 'Power Sniper Rifle', district: 'Badlands', landmark: 'Riders on the Storm Reward', missable: true, presetIds: ['Items.Preset_Grad_Panam'], recipeIds: [], steps: ['Complete Panam\'s side job "Riders on the Storm".', 'Receive it directly from Panam the next morning.'] },
+      { id: 'o-five', name: 'O\'Five', type: 'Sniper Rifle', subtype: 'Power Sniper Rifle', district: 'Santo Domingo', landmark: 'Arroyo — Beat on the Brat', missable: true, presetIds: ['Items.Preset_Grad_Buck'], recipeIds: [], steps: ['Start "Beat on the Brat: Arroyo".', 'Bet his rifle and win the fight—or provoke him into a lethal fight and loot it from the barrels.'] },
+      { id: 'breakthrough', name: 'Breakthrough', type: 'Sniper Rifle', subtype: 'Tech Sniper Rifle', district: 'Santo Domingo', landmark: 'Rancho Coronado — SOCA', missable: false, presetIds: ['Items.Preset_Nekomata_Breakthrough'], recipeIds: ['Items.Recipe_Preset_Nekomata_Breakthrough'], steps: ['Clear the Suspected Organized Crime Activity in Rancho Coronado.', 'Loot the crafting spec from Olga Elizabeth Longmead and craft it.'] },
+      { id: 'guts', name: 'Guts', type: 'Shotgun', subtype: 'Power Shotgun', district: 'City Center', landmark: 'Corpo Plaza — Memorial Park', missable: false, presetIds: ['Items.Preset_Carnage_Edgerunners'], recipeIds: [], steps: ['Go to Memorial Park in Corpo Plaza.', 'Find it tucked in the bushes near the meditating monks under the walkway.'] },
+      { id: 'sovereign', name: 'Sovereign', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Westbrook', landmark: 'Japantown — SOCA', missable: false, presetIds: ['Items.Preset_Igla_Sovereign'], recipeIds: ['Items.Recipe_Preset_Igla_Sovereign'], steps: ['Clear the Suspected Organized Crime Activity in Japantown.', 'Loot the crafting spec from Shinobu Imai and craft it.'] },
+      { id: 'the-headsman', name: 'The Headsman', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Westbrook', landmark: 'North Oak — SOCA', missable: false, presetIds: ['Items.Preset_Tactician_Headsman'], recipeIds: ['Items.Recipe_Preset_Tactician_Headsman'], steps: ['Clear the Suspected Organized Crime Activity in North Oak.', 'Destroy the Militech Mech / boss and loot the crafting spec.'] },
+      { id: 'mox', name: 'Mox', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Watson', landmark: 'Kabuki — Judy\'s Apartment', missable: true, presetIds: ['Items.Preset_Carnage_Mox'], recipeIds: [], steps: ['Complete Judy\'s questline ("Pyramid Song") on good terms.', 'Wait for her text about a gift, then pick it up from her apartment kitchen counter.'] },
+      { id: 'bloody-maria', name: 'Bloody Maria', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Santo Domingo', landmark: 'El Capitan Fixer Reward (Stash)', missable: false, presetIds: ['Items.Preset_Tactician_Dino'], recipeIds: [], steps: ['Complete all 11 of El Capitan\'s gigs in Santo Domingo.', 'Collect it from V\'s apartment Stash.'] },
+      { id: 'ba-xing-chong', name: 'Ba Xing Chong', type: 'Shotgun', subtype: 'Smart Shotgun', district: 'Watson', landmark: 'Northside — Ebunike Ship (Smasher\'s Armory)', missable: false, presetIds: ['Items.Preset_Zhuo_Eight_Star'], recipeIds: ['Items.Recipe_Preset_Zhuo_Eight_Star'], steps: ['Beat the game and loot Adam Smasher\'s Access Token.', 'Return via "One More Gig", unlock Smasher\'s room on the Ebunike ship, and loot the crafting spec.'] },
+
+      // --- BASE GAME: MELEE & GRENADE ---
+      { id: 'satori', name: 'Satori', type: 'Katana/Sword', subtype: 'Katana', district: 'Watson', landmark: 'Arasaka Waterfront — Konpeki Plaza Helipad', missable: false, presetIds: ['Items.Preset_Katana_Saburo'], recipeIds: [], steps: ['During "The Heist", wait for T-Bug to unlock the penthouse doors.', 'Go upstairs to the helipad and loot it from inside Saburo\'s AV.'] },
+      { id: 'nehan', name: 'Nehan', type: 'Knife/Axe', subtype: 'Knife', district: 'Watson', landmark: 'Arasaka Waterfront — Konpeki Plaza Penthouse', missable: false, presetIds: ['Items.Preset_Tanto_Saburo'], recipeIds: [], steps: ['During "The Heist", after Saburo Arasaka is killed.', 'Loot the knife directly from his body before leaving.'] },
+      { id: 'cocktail-stick', name: 'Cocktail Stick', type: 'Katana/Sword', subtype: 'Katana', district: 'Westbrook', landmark: 'Japantown — Clouds VIP Dressing Room', missable: false, presetIds: ['Items.Preset_Katana_Cocktail'], recipeIds: [], steps: ['During "Automatic Love", infiltrate the Clouds VIP area.', 'Grab it from the vanity next to Evelyn\'s jacket in the dressing room.'] },
+      { id: 'errata', name: 'Errata', type: 'Katana/Sword', subtype: 'Thermal Katana', district: 'Santo Domingo', landmark: 'Arroyo — Electric Corp Power Plant Level -2', missable: false, presetIds: ['Items.Preset_Katana_Thermal'], recipeIds: [], steps: ['During "Disasterpiece" (or anytime in free roam), reach Level -2 of the Electric Corporation Power Plant in Arroyo.', 'Open the furnace in the back room and pull the thermal katana from the coals.'] },
+      { id: 'scalpel', name: 'Scalpel', type: 'Katana/Sword', subtype: 'Katana', district: 'Watson', landmark: 'Big in Japan (Afterlife / Kabuki)', missable: true, presetIds: ['Items.Preset_Katana_Surgeon'], recipeIds: [], steps: ['Complete Dennis\'s side job "Big in Japan" from the Afterlife.', 'Pick it up off the blue barrel next to Dennis.'] },
+      { id: 'tsumetogi', name: 'Tsumetogi', type: 'Katana/Sword', subtype: 'Katana', district: 'Westbrook', landmark: 'Japantown — Megabuilding H8 Penthouse (Pisces)', missable: false, presetIds: ['Items.Preset_Katana_Hiromi'], recipeIds: [], steps: ['During Judy\'s quest "Pisces", enter the Tyger Claw penthouse.', 'Grab it from the table in the meeting room.'] },
+      { id: 'jinchu-maru', name: 'Jinchu-Maru', type: 'Katana/Sword', subtype: 'Katana', district: 'Westbrook', landmark: 'Japantown — Parade (Play It Safe)', missable: false, presetIds: ['Items.Preset_Katana_Takemura'], recipeIds: [], steps: ['Fight Sandayu Oda during "Play It Safe" in Japantown.', 'Loot it from his body after defeating him.'] },
+      { id: 'byakko', name: 'Byakko', type: 'Katana/Sword', subtype: 'Katana', district: 'Westbrook', landmark: 'Wakako Fixer Reward (Stash)', missable: false, presetIds: ['Items.Preset_Katana_Wakako'], recipeIds: [], steps: ['Complete all 8 of Wakako Okada\'s gigs in Westbrook.', 'Collect it from V\'s apartment Stash.'] },
+      { id: 'stinger', name: 'Stinger', type: 'Knife/Axe', subtype: 'Knife', district: 'Badlands', landmark: 'Aldecaldos Camp (I\'ll Fly Away)', missable: true, presetIds: ['Items.Preset_Knife_Stinger'], recipeIds: [], steps: ['Complete Mitch\'s timed side job "I\'ll Fly Away" before the point of no return.', 'Receive it as a reward.'] },
+      { id: 'blue-fang', name: 'Blue Fang', type: 'Knife/Axe', subtype: 'Knife', district: 'Badlands', landmark: 'Badlands South Melee Vendor', missable: false, presetIds: ['Items.Preset_Neurotoxin_Knife_Iconic'], recipeIds: [], steps: ['Visit the melee weapon vendor in Badlands South.', 'Purchase it directly from their inventory.'] },
+      { id: 'headhunter', name: 'Headhunter', type: 'Knife/Axe', subtype: 'Knife', district: 'Pacifica', landmark: 'West Wind Estate Melee Vendor', missable: false, presetIds: ['Items.Preset_Punk_Knife_Iconic'], recipeIds: [], steps: ['Visit the melee weapon vendor in West Wind Estate, Pacifica.', 'Purchase it directly from their inventory.'] },
+      { id: 'butchers-cleaver', name: 'Butcher\'s Cleaver', type: 'Knife/Axe', subtype: 'Knife', district: 'Pacifica', landmark: 'Coastview — Batty\'s Butcher Shop', missable: false, presetIds: ['Items.Preset_Butchers_Knife_Iconic'], recipeIds: [], steps: ['During "M\'ap Tann Pèlen", follow Placide into the butcher shop.', 'Grab it off the counter after he chops the chicken.'] },
+      { id: 'sir-john-phallustiff', name: 'Sir John Phallustiff', type: 'Blunt/Club', subtype: 'One-Handed Club', district: 'Watson', landmark: 'Kabuki — No-Tell Motel', missable: true, presetIds: ['Items.Preset_Dildo_Stout'], recipeIds: [], steps: ['Side with Meredith Stout in "The Pickup" and accept her text for "Venus in Furs".', 'Pick it up off the bed at the No-Tell Motel.'] },
+      { id: 'bfc-9000', name: 'BFC 9000', type: 'Blunt/Club', subtype: 'One-Handed Club', district: 'Santo Domingo', landmark: 'Rancho Coronado — Dam Cliffside', missable: false, presetIds: ['Items.Preset_Dildo_SexShop'], recipeIds: [], steps: ['Go to the rocky ledge below the dam in Rancho Coronado.', 'Defeat the hostile NPC next to the crashed AV and loot it.'] },
+      { id: 'cottonmouth', name: 'Cottonmouth', type: 'Blunt/Club', subtype: 'One-Handed Club', district: 'Westbrook', landmark: 'Japantown — Fingers\' Clinic (Jig-Jig St)', missable: false, presetIds: ['Items.Preset_Cane_Fingers'], recipeIds: [], steps: ['Visit Fingers\' clinic in Japantown during "The Space in Between".', 'Grab it from his bed/bedroom table.'] },
+      { id: 'tinker-bell', name: 'Tinker Bell', type: 'Blunt/Club', subtype: 'One-Handed Club', district: 'Badlands', landmark: 'Edgewood Farm (The Hunt)', missable: true, presetIds: ['Items.Preset_Cattle_Prod_Tinker_Bell'], recipeIds: [], steps: ['During River\'s quest "The Hunt", reach Edgewood Farm.', 'Open the hidden security room upstairs in the main house and grab it.'] },
+      { id: 'gold-plated-bat', name: 'Gold-Plated Baseball Bat', type: 'Blunt/Club', subtype: 'Two-Handed Club', district: 'Westbrook', landmark: 'North Oak — Denny\'s Estate', missable: false, presetIds: ['Items.Preset_Baseball_Bat_Denny'], recipeIds: [], steps: ['Visit Denny\'s estate in North Oak during "Second Conflict".', 'Pull it from the cement-filled swimming pool.'] },
+      { id: 'sasquatchs-hammer', name: 'Sasquatch\'s Hammer', type: 'Blunt/Club', subtype: 'Hammer', district: 'Pacifica', landmark: 'Grand Imperial Mall (I Walk the Line)', missable: false, presetIds: ['Items.Preset_Hammer_Sasquatch'], recipeIds: [], steps: ['Fight Sasquatch in the GIM during "I Walk the Line".', 'Pick it up off the floor after defeating her.'] },
+      { id: 'caretakers-spade', name: 'Caretaker\'s Spade', type: 'Blunt/Club', subtype: 'Two-Handed Hammer', district: 'City Center', landmark: 'Arasaka Tower Atrium (Rogue Ending)', missable: true, presetIds: ['Items.Preset_Shovel_Caretaker'], recipeIds: [], steps: ['Play Rogue\'s ending ("Knockin\' on Heaven\'s Door").', 'Find it leaning against rocks in Arasaka Tower\'s jungle atrium.'] },
+      { id: 'ozobs-nose', name: 'Ozob\'s Nose', type: 'Grenade', subtype: 'Iconic Grenade', district: 'Westbrook', landmark: 'Japantown — Send in the Clowns', missable: false, presetIds: ['Items.Preset_Grenade_Ozob'], recipeIds: ['Items.Recipe_Preset_Grenade_Ozob'], steps: ['Complete Ozob Bozo\'s side job "Send in the Clowns" in Japantown.', 'Receive the Iconic grenade crafting spec as a reward.'] },
+
+      // --- PATCH 2.5 / 2.51 FREE UPDATE ICONICS ---
+      { id: 'coronation', name: 'Coronation', type: 'Revolver', subtype: 'Tech Revolver', district: 'Santo Domingo', landmark: 'Arroyo — Night City Prison (Clampdown)', missable: true, presetIds: ['Items.Preset_Burya_King', 'Items.Preset_Coronation'], recipeIds: [], steps: ['Complete "The Heist" + 2 Wakako gigs, then wait for Wakako\'s text to start the Patch 2.5 side job "Clampdown".', 'Meet King at BuryGer near MLK & Brandon and agree to infiltrate Night City Prison.', 'Break out of your cell and loot the smuggled duffel bag under the bench in the bathroom. (Permanently missable if you fail Clampdown before entering the prison.)'] },
+      { id: 'sihil', name: 'Sihil', type: 'Katana/Sword', subtype: 'Sword', district: 'Watson', landmark: 'Little China — V\'s Megabuilding H10 Apartment', missable: false, presetIds: ['Items.Preset_Sword_Sihil'], recipeIds: [], steps: ['Wait for Ariadne\'s free Patch 2.5 text ("Ready for Swag from the Past?").', 'Open the package crate waiting just inside V\'s Megabuilding H10 apartment to claim it.'] },
+      { id: 'boar-carver', name: 'Boar Carver', type: 'Knife/Axe', subtype: 'Knife', district: 'Watson', landmark: 'Little China — V\'s Megabuilding H10 Apartment', missable: false, presetIds: ['Items.Preset_Knife_Boar_Carver', 'Items.Preset_Knife_BoarCarver'], recipeIds: [], steps: ['Arrives in Ariadne\'s free Patch 2.5/2.51 package at V\'s Megabuilding H10 apartment.', 'Patch 2.51 promoted Boar Carver to a true Iconic with its own Stash Wall slot.', 'If lost, it auto-replaces 24h after sending Ariadne a photo wearing Ursine Jacket, Ursine Pants, and The Professor\'s Spectacles.'] },
+
+      // --- PHANTOM LIBERTY: STORY, GIGS & VENDORS ---
+      { id: 'hawk', name: 'Hawk', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Dogtown', landmark: 'Kress Street Hideout', missable: false, presetIds: ['Items.Preset_Kyubi_Myers'], recipeIds: [], steps: ['Play "Lucretia My Reflection" in Dogtown.', 'Pick it up in the Kress Street hideout where Myers leaves it.'] },
+      { id: 'gris-gris', name: 'Gris-Gris', type: 'Revolver', subtype: 'Tech Revolver', district: 'Dogtown', landmark: 'Slider\'s Hideout (The Damned)', missable: true, presetIds: ['Items.Preset_Chao_VooDoo'], recipeIds: [], steps: ['During "The Damned", reach Slider\'s hideout.', 'Unlock the side stash room using the access card and loot it.'] },
+      { id: 'ndi-osprey', name: 'NDI Osprey', type: 'Sniper Rifle', subtype: 'Power Sniper Rifle', district: 'Dogtown', landmark: 'Alex\'s Safehouse (The Moth)', missable: false, presetIds: ['Items.Preset_Osprey_Prototype'], recipeIds: [], steps: ['During "Birds with Broken Wings", visit Alex\'s safehouse.', 'Open the weapon case in her armory.'] },
+      { id: 'her-majesty', name: 'Her Majesty', type: 'Pistol', subtype: 'Power Pistol', district: 'Dogtown', landmark: 'The Moth (Get It Together)', missable: false, presetIds: ['Items.Preset_Unity_Agent'], recipeIds: [], steps: ['Progress through "Get It Together" with Alex.', 'Receive it automatically before the Black Sapphire infiltration.'] },
+      { id: 'bald-eagle', name: 'Bald Eagle', type: 'Revolver', subtype: 'Power Revolver', district: 'Dogtown', landmark: 'EBM Stadium (Firestarter)', missable: true, presetIds: ['Items.Preset_Metel_Kurt'], recipeIds: [], steps: ['Play "Firestarter" and side with Reed to kill Kurt Hansen (or backtrack if siding with Songbird).', 'Loot it from Kurt Hansen\'s body.'] },
+      { id: 'wild-dog', name: 'Wild Dog', type: 'LMG', subtype: 'Power LMG', district: 'Dogtown', landmark: 'EBM Stadium (Firestarter)', missable: true, presetIds: ['Items.Preset_MA70_Kurt'], recipeIds: [], steps: ['Play "Firestarter" and side with Reed to kill Kurt Hansen (or backtrack if siding with Songbird).', 'Loot it from Kurt Hansen\'s body.'] },
+      { id: 'fang', name: 'Fang', type: 'Knife/Axe', subtype: 'Knife', district: 'Dogtown', landmark: 'EBM Stadium (Firestarter — Reed Path)', missable: true, presetIds: ['Items.Preset_Knife_Kurtz'], recipeIds: [], steps: ['Side with Solomon Reed during "Firestarter".', 'Kill Kurt Hansen and loot it directly from his body.'] },
+      { id: 'pariah', name: 'Pariah', type: 'Pistol', subtype: 'Tech Pistol', district: 'Dogtown', landmark: 'NCX Spaceport (The Killing Moon)', missable: true, presetIds: ['Items.Preset_Ticon_Reed'], recipeIds: [], steps: ['Side with Songbird in "Firestarter" and play "The Killing Moon".', 'Shoot Solomon Reed at the launchpad and loot his body.'] },
+      { id: 'murphys-law', name: 'Murphy\'s Law', type: 'Blunt/Club', subtype: 'One-Handed Club', district: 'Dogtown', landmark: 'EBM Stadium (Firestarter — Songbird Path)', missable: true, presetIds: ['Items.Preset_Baton_Murphy'], recipeIds: [], steps: ['Side with Songbird during "Firestarter".', 'Kill Murphy during the stadium escape and loot his body.'] },
+      { id: 'erebus', name: 'Erebus', type: 'SMG', subtype: 'Power SMG', district: 'Dogtown', landmark: 'Cynosure Facility (Somewhat Damaged)', missable: true, presetIds: ['Items.Preset_Borg4a_HauntedGun'], recipeIds: ['Items.Recipe_Preset_Borg4a_HauntedGun'], steps: ['Side with Reed in "Firestarter" and reach Cynosure in "Somewhat Damaged".', 'Pass Tech 20 on the Maintenance Room door, loot the spec, and craft it using the Cerberus Behavioral System Component.'] },
+      { id: 'crowbar', name: 'Crowbar', type: 'Blunt/Club', subtype: 'One-Handed Club', district: 'Dogtown', landmark: 'Cynosure Facility (Somewhat Damaged)', missable: true, presetIds: ['Items.Preset_Crowbar_Bunker'], recipeIds: [], steps: ['During "Somewhat Damaged", locate the Maintenance Room in Cynosure (Body 20).', 'Pull it from the door mechanism.'] },
+      { id: 'rasetsu', name: 'Rasetsu', type: 'Sniper Rifle', subtype: 'Tech Sniper Rifle', district: 'Dogtown', landmark: 'Black Sapphire (You Know My Name)', missable: false, presetIds: ['Items.Preset_Rasetsu_Prototype'], recipeIds: [], steps: ['Play "You Know My Name" and use the sniper nest.', 'Added to your inventory automatically after the sequence.'] },
+      { id: 'cheetah', name: 'Cheetah', type: 'Pistol', subtype: 'Power Pistol', district: 'Dogtown', landmark: 'No Easy Way Out (Aaron\'s Clinic)', missable: true, presetIds: ['Items.Preset_Unity_Angelica'], recipeIds: [], steps: ['Play "No Easy Way Out".', 'Kill Angie during the confrontation and loot her body (or follow up if spared).'] },
+      { id: 'mancinella', name: 'Mancinella', type: 'Revolver', subtype: 'Power Revolver', district: 'Dogtown', landmark: 'Heavy Hearts (Run This Town)', missable: false, presetIds: ['Items.Preset_Overture_Dodger'], recipeIds: [], steps: ['Complete Mr. Hands\'s gig "Run This Town".', 'Receive it as a reward upon completion.'] },
+      { id: 'riskit', name: 'Riskit', type: 'Pistol', subtype: 'Power Pistol', district: 'Dogtown', landmark: 'Shot by Both Sides', missable: true, presetIds: ['Items.Preset_Lexington_Bree'], recipeIds: [], steps: ['Play the side job "Shot by Both Sides".', 'Loot it from Bree Whitney (or the table if she survives).'] },
+      { id: 'ol-reliable', name: 'Ol\' Reliable', type: 'Revolver', subtype: 'Power Revolver', district: 'Dogtown', landmark: 'Shot by Both Sides', missable: true, presetIds: ['Items.Preset_Overture_Dante'], recipeIds: [], steps: ['Play "Shot by Both Sides".', 'Kill Dante Caruso and loot his body.'] },
+      { id: 'volkodav', name: 'Volkodav', type: 'Katana/Sword', subtype: 'Machete', district: 'Dogtown', landmark: 'Police Station Basement (Waiting for Dodger)', missable: false, presetIds: ['Items.Preset_Machete_Borg_AirDrop'], recipeIds: [], steps: ['Play Mr. Hands\'s gig "Waiting for Dodger".', 'Loot it from the red weapon chest in the basement.'] },
+      { id: 'rosco', name: 'Rosco', type: 'Revolver', subtype: 'Power Revolver', district: 'Dogtown', landmark: 'Police Station (Waiting for Dodger)', missable: true, presetIds: ['Items.Preset_Overture_Dodger_Boss'], recipeIds: [], steps: ['Play "Waiting for Dodger".', 'Kill or knock out Dodger and loot his body.'] },
+      { id: 'carmen', name: 'Carmen', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Dogtown', landmark: 'Side Job: Balls to the Wall (Paco)', missable: true, presetIds: ['Items.Preset_Ajax_Amazon'], recipeIds: [], steps: ['Start the Dogtown side job "Balls to the Wall" by talking to Paco.', 'Help Paco escape Dogtown to receive Carmen as a reward.'] },
+      { id: 'baby-boomer', name: 'Baby Boomer', type: 'Blunt/Club', subtype: 'Two-Handed Club', district: 'Dogtown', landmark: 'Encounter near Heavy Hearts / Golden Pacific', missable: false, presetIds: ['Items.Preset_Baseball_Bat_Iconic'], recipeIds: [], steps: ['Explore the encounter area near Heavy Hearts / Golden Pacific in Dogtown.', 'Loot the Iconic two-handed club.'] },
+      { id: 'ogou', name: 'Ogou', type: 'Pistol', subtype: 'Smart Pistol', district: 'Dogtown', landmark: 'Gig: Treating Symptoms', missable: false, presetIds: ['Items.Preset_Kappa_George'], recipeIds: [], steps: ['Play Mr. Hands\'s gig "Treating Symptoms".', 'Defeat the cyberpsycho robot boss and loot it.'] },
+      { id: 'crimestopper', name: 'Crimestopper', type: 'Pistol', subtype: 'Smart Pistol', district: 'Dogtown', landmark: 'Heavy Hearts VIP Room 6', missable: false, presetIds: ['Items.Preset_Vindicator_Iconic'], recipeIds: [], steps: ['Play Mr. Hands\'s gig "Heaviest of Hearts".', 'Open the weapon case in Georgina Zembinsky\'s VIP room.'] },
+      { id: 'pizdets', name: 'Pizdets', type: 'SMG', subtype: 'Smart SMG', district: 'Dogtown', landmark: 'Museum (Spy in the Jungle)', missable: false, presetIds: ['Items.Preset_Warden_Boris'], recipeIds: [], steps: ['Play Mr. Hands\'s gig "Spy in the Jungle".', 'Defeat Boris Ribakov and loot his body.'] },
+      { id: 'dezerter', name: 'Dezerter', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Dogtown', landmark: 'Leon Rinder\'s Stash (Code: 1975)', missable: true, presetIds: ['Items.Preset_Testera_Nicolas'], recipeIds: [], steps: ['Play Mr. Hands\'s gig "The Man Who Killed Jason Foreman".', 'You must SPARE Leon Rinder to receive his stash garage code (1975), then loot his hideout in the Stacks.'] },
+      { id: 'ambition', name: 'Ambition', type: 'Pistol', subtype: 'Tech Pistol', district: 'Dogtown', landmark: 'Gig: Prototype in the Scraper', missable: true, presetIds: ['Items.Preset_Kenshin_Spy'], recipeIds: [], steps: ['Play Mr. Hands\'s gig "Prototype in the Scraper".', 'Receive it as a reward from Hasan/Hands depending on your choice.'] },
+      { id: 'hercules-3ax', name: 'Hercules 3AX', type: 'Assault Rifle', subtype: 'Smart Assault Rifle', district: 'Dogtown', landmark: 'Gig: Roads to Redemption (Armory)', missable: false, presetIds: ['Items.Preset_Hercules_Prototype'], recipeIds: [], steps: ['Play Mr. Hands\'s gig "Roads to Redemption".', 'Loot it from the armory storage room inside the stadium facility.'] },
+      { id: 'order', name: 'Order', type: 'Shotgun', subtype: 'Tech Shotgun', district: 'Dogtown', landmark: 'Herold Lowe (EBM Stadium Black Market)', missable: false, presetIds: ['Items.Preset_Satara_Brick'], recipeIds: [], steps: ['Visit Herold Lowe at the EBM Petrochem Stadium Black Market.', 'Purchase it directly from his inventory.'] },
+      { id: 'raiju', name: 'Raiju', type: 'SMG', subtype: 'Tech SMG', district: 'Dogtown', landmark: 'Kress Street Increased Criminal Activity', missable: false, presetIds: ['Items.Preset_Senkoh_Prototype'], recipeIds: [], steps: ['Clear the Kress Street Increased Criminal Activity in Dogtown.', 'Loot Ross Ulmer\'s cache inside the locked room.'] },
+      { id: 'agaou', name: 'Agaou', type: 'Knife/Axe', subtype: 'Throwing Axe', district: 'Dogtown', landmark: 'Luxor High Wellness Spa ICA', missable: false, presetIds: ['Items.Preset_Tomahawk_AirDrop'], recipeIds: [], steps: ['Clear the Luxor High Wellness Spa Increased Criminal Activity.', 'Defeat Ayo Zarin and loot his body.'] },
+      { id: 'sparky', name: 'Sparky', type: 'Sniper Rifle', subtype: 'Power Sniper Rifle', district: 'Dogtown', landmark: 'Terra Cognita Spaceship Roof ICA', missable: false, presetIds: ['Items.Preset_Grad_AirDrop'], recipeIds: [], steps: ['Clear the Terra Cognita Increased Criminal Activity.', 'Loot it from the glowing chest in the back room.'] },
+      { id: 'rook', name: 'Rook', type: 'Pistol', subtype: 'Power Pistol', district: 'Dogtown', landmark: 'Underground Obelisk near BD SHOCK', missable: false, presetIds: ['Items.Preset_Lexington_Rook'], recipeIds: [], steps: ['Go to the underground obelisk near the BD SHOCK store in Dogtown.', 'Enter code 941229 on the secret compartment keypad.'] },
+
+      // --- DOGTOWN X-MOD2 & AIRDROPS ---
+      { id: 'baseball-bat-xmod2', name: 'Baseball Bat x-MOD2', type: 'Blunt/Club', subtype: 'Two-Handed Club', district: 'Dogtown', landmark: 'Raised Walkway Across from Heavy Hearts', missable: false, presetIds: ['Items.Preset_Baseball_Bat_Collectible'], recipeIds: [], steps: ['Climb onto the raised walkway/crate above the road across from Heavy Hearts & the Stadium construction site.', 'Loot the x-MOD2 baseball bat from the crate.'] },
+      { id: 'claw-xmod2', name: 'Claw x-MOD2', type: 'Knife/Axe', subtype: 'Axe', district: 'Dogtown', landmark: 'Peak of Heavy Hearts Pyramid', missable: false, presetIds: ['Items.Preset_Axe_Collectible'], recipeIds: [], steps: ['Climb to the very peak of the Heavy Hearts pyramid.', 'Pull the axe directly out of the stone.'] },
+      { id: 'kappa-xmod2', name: 'Kappa x-MOD2', type: 'Pistol', subtype: 'Smart Pistol', district: 'Dogtown', landmark: 'Abandoned Diner South of Tranquil Terrace', missable: false, presetIds: ['Items.Preset_Kappa_Collectible'], recipeIds: [], steps: ['Complete "Spy in the Jungle".', 'Loot it from the abandoned diner south of Tranquil Terrace.'] },
+      { id: 'guillotine-xmod2', name: 'Guillotine x-MOD2', type: 'SMG', subtype: 'Power SMG', district: 'Dogtown', landmark: 'Drug Lab in The Stacks', missable: false, presetIds: ['Items.Preset_Guillotine_Collectible'], recipeIds: [], steps: ['Go to the drug lab in the Stacks near Lina Malina\'s place.', 'Climb the shipping containers, break through the upper window, and grab it.'] },
+      { id: 'achilles-xmod2', name: 'Achilles x-MOD2', type: 'Precision Rifle', subtype: 'Tech Precision Rifle', district: 'Dogtown', landmark: 'Catwalk Across from Heavy Hearts', missable: false, presetIds: ['Items.Preset_Achilles_Collectible'], recipeIds: [], steps: ['Go to the elevated catwalk across from Heavy Hearts.', 'Enter the hidden maintenance room and loot it.'] },
+      { id: 'kyubi-xmod2', name: 'Kyubi x-MOD2', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Dogtown', landmark: 'Flooded Pool Across from Golden Pacific', missable: false, presetIds: ['Items.Preset_Kyubi_Collectible'], recipeIds: [], steps: ['Go to the flooded swimming pool across from Golden Pacific.', 'Dive to the bottom of the pool to pick it up.'] },
+      { id: 'umbra-xmod2', name: 'Umbra x-MOD2', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Dogtown', landmark: 'Wild Blue Hotel (Terra Cognita)', missable: false, presetIds: ['Items.Preset_Umbra_Collectible'], recipeIds: [], steps: ['Wait 24 hours after "Lucretia My Reflection".', 'Jump through the wall gap into the Wild Blue hotel and loot it from the bed.'] },
+      { id: 'ma70-xmod2', name: 'MA70 HB x-MOD2', type: 'LMG', subtype: 'Power LMG', district: 'Dogtown', landmark: 'Crashed Helicopter near Luxor Spa', missable: false, presetIds: ['Items.Preset_MA70_Collectible'], recipeIds: [], steps: ['Locate the crashed Barghest helicopter near the Luxor High Wellness Spa.', 'Pry open the rear hatch (Body check) and grab it.'] },
+      { id: 'pozhar-xmod2', name: 'Pozhar x-MOD2', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Dogtown', landmark: 'The Stacks Crane (1:00 AM)', missable: false, presetIds: ['Items.Preset_Pozhar_Collectible'], recipeIds: [], steps: ['Go to the Stacks at 1:00 AM.', 'Climb the crane, jump the suspended concrete slabs to the blue containers, and enter the unlocked door.'] },
+      { id: 'cut-o-matic-xmod2', name: 'Cut-o-Matic x-MOD2', type: 'Katana/Sword', subtype: 'Chainsword', district: 'Dogtown', landmark: 'Space Shuttle Exhibit (Terra Cognita)', missable: false, presetIds: ['Items.Preset_Chainsword_Collectible'], recipeIds: [], steps: ['Go to the space shuttle exhibit in Terra Cognita.', 'Pull it from a corpse near the exhibit.'] },
+      { id: 'laika', name: 'Laika', type: 'Revolver', subtype: 'Tech Revolver', district: 'Dogtown', landmark: 'Los Osos Motel Scripted Airdrop', missable: false, presetIds: ['Items.Preset_Burya_AirDrop'], recipeIds: [], steps: ['Locate the scripted red-smoke airdrop at the Los Osos motel.', 'Clear enemies and hack the crate.'] },
+      { id: 'borzaya', name: 'Borzaya', type: 'Sniper Rifle', subtype: 'Power Sniper Rifle', district: 'Dogtown', landmark: 'Brave Atlas Scripted Airdrop', missable: false, presetIds: ['Items.Preset_Grad_AirDrop_2'], recipeIds: [], steps: ['Locate the scripted red-smoke airdrop near the Brave Atlas.', 'Clear enemies and hack the crate.'] },
+      { id: 'alabai', name: 'Alabai', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Dogtown', landmark: 'Dogtown Scripted Airdrop', missable: false, presetIds: ['Items.Preset_Pozhar_AirDrop'], recipeIds: [], steps: ['Locate the scripted Dogtown airdrop containing Alabai.', 'Clear enemies and hack the crate.'] },
+      { id: 'taigan', name: 'Taigan', type: 'Revolver', subtype: 'Power Revolver', district: 'Dogtown', landmark: 'Dogtown Airdrop', missable: false, presetIds: ['Items.Preset_Metel_AirDrop'], recipeIds: [], steps: ['Chase red-smoke airdrops in Dogtown.', 'Hack the crate to loot Taigan.'] },
+      { id: 'chesapeake', name: 'Chesapeake', type: 'SMG', subtype: 'Smart SMG', district: 'Dogtown', landmark: 'Random Dogtown Airdrop (Lvl 41+)', missable: false, presetIds: ['Items.Preset_Saratoga_AirDrop'], recipeIds: [], steps: ['Reach Level 41+ and chase random red-smoke airdrops in Dogtown.', 'Drops 1st in the random Dogtown airdrop rotation.'] },
+      { id: 'pit-bull', name: 'Pit Bull', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Dogtown', landmark: 'Random Dogtown Airdrop (Lvl 41+)', missable: false, presetIds: ['Items.Preset_Ajax_AirDrop'], recipeIds: [], steps: ['Reach Level 41+ and chase random red-smoke airdrops in Dogtown.', 'Drops 2nd in the Level 41+ random Dogtown airdrop order.'] },
+      { id: 'amstaff', name: 'Amstaff', type: 'Shotgun', subtype: 'Power Shotgun', district: 'Dogtown', landmark: 'Random Dogtown Airdrop (Lvl 41+)', missable: false, presetIds: ['Items.Preset_Crusher_AirDrop'], recipeIds: [], steps: ['Reach Level 41+ and chase random red-smoke airdrops in Dogtown.', 'Drops sequentially from random Dogtown airdrops.'] },
+      { id: 'chinook', name: 'Chinook', type: 'Assault Rifle', subtype: 'Power Assault Rifle', district: 'Dogtown', landmark: 'Random Dogtown Airdrop (Lvl 41+)', missable: false, presetIds: ['Items.Preset_Kyubi_AirDrop'], recipeIds: [], steps: ['Reach Level 41+ and chase random red-smoke airdrops in Dogtown.', 'Drops sequentially from random Dogtown airdrops.'] },
+      { id: 'catahoula', name: 'Catahoula', type: 'Pistol', subtype: 'Tech Pistol', district: 'Dogtown', landmark: 'Random Dogtown Airdrop (Lvl 41+)', missable: false, presetIds: ['Items.Preset_Omaha_AirDrop'], recipeIds: [], steps: ['Reach Level 41+ and chase random red-smoke airdrops in Dogtown.', 'Drops sequentially from random Dogtown airdrops.'] },
+      { id: 'foxhound', name: 'Foxhound', type: 'Sniper Rifle', subtype: 'Tech Sniper Rifle', district: 'Dogtown', landmark: 'Random Dogtown Airdrop (Lvl 41+)', missable: false, presetIds: ['Items.Preset_Nekomata_AirDrop'], recipeIds: [], steps: ['Reach Level 41+ and chase random red-smoke airdrops in Dogtown.', 'Drops sequentially from random Dogtown airdrops.'] },
+
+      // --- SPECIAL / REWARDS ---
+      { id: 'black-unicorn', name: 'Black Unicorn', type: 'Katana/Sword', subtype: 'Katana', district: 'Special/Rewards', landmark: 'GOG Account Reward (Stash)', missable: false, presetIds: ['Items.Preset_Katana_GoG'], recipeIds: [], steps: ['Link your GOG account in the main menu ("My Rewards").', 'Claim it from V\'s apartment Stash.'] },
+      { id: 'gwynbleidd', name: 'Gwynbleidd', type: 'Katana/Sword', subtype: 'Sword', district: 'Special/Rewards', landmark: 'Witcher 3 + PL GOG Reward (Stash)', missable: false, presetIds: ['Items.Preset_Sword_Witcher'], recipeIds: [], steps: ['Link your GOG account while owning Phantom Liberty and The Witcher 3.', 'Claim it from V\'s apartment Stash.'] },
+      { id: 'scorch', name: 'Scorch', type: 'Pistol', subtype: 'Tech Pistol', district: 'Special/Rewards', landmark: 'Gwent / GOG Reward (Stash)', missable: false, presetIds: ['Items.Preset_Kenshin_Gwent'], recipeIds: [], steps: ['Link your GOG account ("My Rewards").', 'Claim it from V\'s apartment Stash.'] },
+      { id: 'yasha', name: 'Yasha', type: 'Sniper Rifle', subtype: 'Smart Sniper Rifle', district: 'Special/Rewards', landmark: 'Herold Lowe Black Market / Twitch Reward', missable: false, presetIds: ['Items.Preset_Ashura_Twitch'], recipeIds: [], steps: ['Originally a Twitch drop, now purchasable from Herold Lowe in Dogtown (Patch 2.5+).'] }
+    ];
+
+    const WEAPON_BY_ID = new Map(WEAPONS.map(w => [w.id, w]));
+
+    // ==================== PURE-JS CRC32 & DUAL TWEAKDBID LOOKUP ====================
+    const CRC32_TABLE = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let j = 0; j < 8; j++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      CRC32_TABLE[i] = c >>> 0;
+    }
+
+    const UTF8_ENCODER = new TextEncoder();
+
+    function crc32Utf8(str) {
+      const bytes = UTF8_ENCODER.encode(str);
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return { crc: (crc ^ 0xFFFFFFFF) >>> 0, byteLen: bytes.length };
+    }
+
+    function formatTweakDBHex(crc, len) {
+      const b0 = (crc & 0xFF).toString(16).padStart(2, '0');
+      const b1 = ((crc >>> 8) & 0xFF).toString(16).padStart(2, '0');
+      const b2 = ((crc >>> 16) & 0xFF).toString(16).padStart(2, '0');
+      const b3 = ((crc >>> 24) & 0xFF).toString(16).padStart(2, '0');
+      const b4 = (len & 0xFF).toString(16).padStart(2, '0');
+      return `${b0}${b1}${b2}${b3}${b4}000000`.toUpperCase();
+    }
+
+    // Lookup map: uint32(crc32) -> Array<{ len, weaponId, matchType: 'Preset'|'Recipe', tweakStr, hexId }>
+    const TWEAKDB_LOOKUP = new Map();
+    const TIER_SUFFIXES = ['', '_Uncommon', '_Rare', '_Epic', '_Legendary', '_Plus', '_PlusPlus'];
+
+    function registerTweakId(str, weaponId, matchType) {
+      const { crc, byteLen } = crc32Utf8(str);
+      const len = byteLen & 0xFF;
+      if (!TWEAKDB_LOOKUP.has(crc)) {
+        TWEAKDB_LOOKUP.set(crc, []);
+      }
+      TWEAKDB_LOOKUP.get(crc).push({
+        len,
+        weaponId,
+        matchType,
+        tweakStr: str,
+        hexId: formatTweakDBHex(crc, len)
+      });
+    }
+
+    WEAPONS.forEach(w => {
+      (w.presetIds || []).forEach(baseId => {
+        TIER_SUFFIXES.forEach(suffix => registerTweakId(baseId + suffix, w.id, 'Preset'));
+      });
+      (w.recipeIds || []).forEach(recId => {
+        registerTweakId(recId, w.id, 'Recipe');
+      });
+    });
+
+    // ==================== SAFE PURE-JS LZ4 BLOCK DECOMPRESSOR ====================
+    function lz4DecompressBlockSafe(src, srcOffset, srcLength, dstLength) {
+      if (srcOffset < 0 || srcLength < 0 || srcOffset + srcLength > src.length) {
+        throw new Error('Source slice out of bounds');
+      }
+      if (dstLength <= 0 || dstLength > 32 * 1024 * 1024) {
+        throw new Error('Invalid destination length');
+      }
+
+      const dst = new Uint8Array(dstLength);
+      let s = srcOffset;
+      const sEnd = srcOffset + srcLength;
+      let d = 0;
+
+      while (s < sEnd && d < dstLength) {
+        const token = src[s++];
+
+        // 1. Literal length
+        let litLen = token >>> 4;
+        if (litLen === 15) {
+          let extra;
+          while (s < sEnd) {
+            extra = src[s++];
+            litLen += extra;
+            if (extra !== 255) break;
+          }
+        }
+
+        if (litLen > 0) {
+          if (s + litLen > sEnd) {
+            litLen = sEnd - s;
+          }
+          const actualLen = Math.min(litLen, dstLength - d);
+          dst.set(src.subarray(s, s + actualLen), d);
+          s += litLen;
+          d += actualLen;
+        }
+
+        if (s >= sEnd || d >= dstLength) break;
+
+        // 2. Match offset (little-endian uint16)
+        if (s + 2 > sEnd) break;
+        const offset = src[s] | (src[s + 1] << 8);
+        s += 2;
+        if (offset === 0 || offset > d) {
+          throw new Error(`Invalid LZ4 match offset (${offset} at dst ${d})`);
+        }
+
+        // 3. Match length
+        let matchLen = (token & 0x0F) + 4;
+        if ((token & 0x0F) === 15) {
+          let extra;
+          while (s < sEnd) {
+            extra = src[s++];
+            matchLen += extra;
+            if (extra !== 255) break;
+          }
+        }
+
+        let matchPos = d - offset;
+        const matchEnd = Math.min(d + matchLen, dstLength);
+        while (d < matchEnd) {
+          dst[d++] = dst[matchPos++];
+        }
+      }
+
+      return dst;
+    }
+
+    // ==================== UPGRADED CSAV / FZLC BINARY SCANNER ====================
+    async function scanCyberpunkSave(arrayBuffer, fileName, onProgress) {
+      const startTime = performance.now();
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+
+      if (bytes.length < 32) {
+        throw new Error('File is too small to be a valid Cyberpunk 2077 sav.dat file.');
+      }
+
+      // Accept 'VASC' (little-endian CSAV) or 'CSAV'
+      const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+      const isCSAV = magic === 'VASC' || magic === 'CSAV';
+      if (!isCSAV) {
+        throw new Error(`Invalid header "${magic}". Expected a Cyberpunk 2077 CSAV ("VASC") sav.dat file.`);
+      }
+
+      const saveVersion = view.getUint32(4, true);
+      const gameVersion = view.getUint32(8, true);
+
+      // Locate 'FZLC' chunk table marker in first 8KB
+      let fzlcOffset = -1;
+      const headerSearchLimit = Math.min(bytes.length - 16, 8192);
+      for (let i = 12; i < headerSearchLimit; i++) {
+        if (bytes[i] === 0x46 && bytes[i + 1] === 0x5A && bytes[i + 2] === 0x4C && bytes[i + 3] === 0x43) {
+          fzlcOffset = i;
+          break;
+        }
+      }
+
+      // weaponId -> { matchType: 'Preset'|'Recipe', tweakStr, hexId }
+      // Preset takes precedence over Recipe if both are found
+      const matchesMap = new Map();
+
+      function scanBufferForTweakDBIDs(buf) {
+        const len = buf.length - 7;
+        for (let i = 0; i < len; i++) {
+          if (buf[i + 5] === 0 && buf[i + 6] === 0 && buf[i + 7] === 0) {
+            const crc = (buf[i] | (buf[i + 1] << 8) | (buf[i + 2] << 16) | (buf[i + 3] << 24)) >>> 0;
+            const entries = TWEAKDB_LOOKUP.get(crc);
+            if (entries) {
+              const strLen = buf[i + 4];
+              for (let k = 0; k < entries.length; k++) {
+                const entry = entries[k];
+                if (entry.len === strLen) {
+                  const existing = matchesMap.get(entry.weaponId);
+                  if (!existing || (existing.matchType === 'Recipe' && entry.matchType === 'Preset')) {
+                    matchesMap.set(entry.weaponId, {
+                      weaponId: entry.weaponId,
+                      matchType: entry.matchType,
+                      tweakStr: entry.tweakStr,
+                      hexId: entry.hexId
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const telemetry = {
+        fileName,
+        fileSize: bytes.length,
+        magic,
+        saveVersion,
+        gameVersion,
+        fzlcFound: fzlcOffset !== -1,
+        totalChunks: 0,
+        compressedChunks: 0,
+        uncompressedChunks: 0,
+        erroredChunks: 0,
+        totalDecompressedBytes: 0,
+        durationMs: 0
+      };
+
+      if (fzlcOffset !== -1) {
+        const chunkCount = view.getUint32(fzlcOffset + 4, true);
+        const tableStart = fzlcOffset + 8;
+        const maxChunks = Math.min(chunkCount, 25000);
+        telemetry.totalChunks = maxChunks;
+
+        for (let c = 0; c < maxChunks; c++) {
+          const entryOff = tableStart + c * 12;
+          if (entryOff + 12 > bytes.length) break;
+
+          const dataOffset = view.getUint32(entryOff, true);
+          const compSize = view.getUint32(entryOff + 4, true);
+          const decompSize = view.getUint32(entryOff + 8, true);
+
+          if (dataOffset === 0 || dataOffset + compSize > bytes.length || decompSize === 0 || decompSize > 32 * 1024 * 1024) {
+            telemetry.erroredChunks++;
+            continue;
+          }
+
+          try {
+            const has4ZLX =
+              compSize >= 8 &&
+              bytes[dataOffset] === 0x34 &&
+              bytes[dataOffset + 1] === 0x5A &&
+              bytes[dataOffset + 2] === 0x4C &&
+              bytes[dataOffset + 3] === 0x58;
+
+            let bufferToScan;
+
+            // CRITICAL FIX: Handle uncompressed chunks verbatim (compressedSize === decompressedSize)
+            if (compSize === decompSize && !has4ZLX) {
+              bufferToScan = bytes.subarray(dataOffset, dataOffset + compSize);
+              telemetry.uncompressedChunks++;
+            } else if (has4ZLX) {
+              bufferToScan = lz4DecompressBlockSafe(bytes, dataOffset + 8, compSize - 8, decompSize);
+              telemetry.compressedChunks++;
+            } else {
+              bufferToScan = lz4DecompressBlockSafe(bytes, dataOffset, compSize, decompSize);
+              telemetry.compressedChunks++;
+            }
+
+            telemetry.totalDecompressedBytes += bufferToScan.length;
+            scanBufferForTweakDBIDs(bufferToScan);
+          } catch (chunkErr) {
+            telemetry.erroredChunks++;
+          }
+
+          if (c % 10 === 0 || c === maxChunks - 1) {
+            const pct = Math.round(((c + 1) / maxChunks) * 100);
+            onProgress(pct, `Scanning chunk ${c + 1} / ${maxChunks}...`);
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+      } else {
+        telemetry.totalChunks = 1;
+        telemetry.uncompressedChunks = 1;
+        telemetry.totalDecompressedBytes = bytes.length;
+        onProgress(50, 'No FZLC table found — scanning raw save buffer...');
+        await new Promise(r => setTimeout(r, 0));
+        scanBufferForTweakDBIDs(bytes);
+      }
+
+      telemetry.durationMs = Math.round(performance.now() - startTime);
+      onProgress(100, 'Finalizing results...');
+
+      return {
+        telemetry,
+        matches: [...matchesMap.values()]
+      };
+    }
+
+    // ==================== STATE & SCHEMA-VERSIONED PERSISTENCE ====================
+    const STORAGE_KEY = 'cp2077_iconic_tracker_v2';
+    const MAP_URL_STORAGE_KEY = 'cp2077_iconic_map_url_v2';
+    const DEFAULT_MAP_URL = 'https://mapgenie.io/cyberpunk-2077/maps/night-city';
+
+    let collectedSet = new Set();
+    // Map of weaponId -> 'Preset' | 'Recipe' from last imported save
+    let saveMatchMap = new Map();
+    let expandedId = null;
+
+    const filterState = {
+      search: '',
+      district: 'all',
+      type: 'all',
+      missableOnly: false,
+      hideCollected: false,
+      inSaveOnly: false
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const ids = Array.isArray(parsed) ? parsed : (parsed.collected || []);
+          collectedSet = new Set(ids.filter(id => WEAPON_BY_ID.has(id)));
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          schema: 2,
+          updatedAt: new Date().toISOString(),
+          collected: [...collectedSet]
+        }));
+      } catch (e) {}
+    }
+
+    function loadCustomMapUrl() {
+      try {
+        const saved = localStorage.getItem(MAP_URL_STORAGE_KEY);
+        const targetUrl = saved && saved.trim() ? saved.trim() : DEFAULT_MAP_URL;
+        mapIframe.src = targetUrl;
+        customUrlInput.value = saved || '';
+      } catch (e) {
+        mapIframe.src = DEFAULT_MAP_URL;
+      }
+    }
+
+    // ==================== DOM ELEMENTS ====================
+    const sidebar = document.getElementById('sidebar');
+    const mobileBackdrop = document.getElementById('mobile-backdrop');
+    const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const districtFilter = document.getElementById('district-filter');
+    const typeFilter = document.getElementById('type-filter');
+    const missableToggleBtn = document.getElementById('missable-toggle-btn');
+    const hideCollectedBtn = document.getElementById('hide-collected-btn');
+    const inSaveOnlyBtn = document.getElementById('in-save-only-btn');
+    const weaponListEl = document.getElementById('weapon-list');
+    const visibleCountEl = document.getElementById('visible-count');
+    const topProgressLabelEl = document.getElementById('top-progress-label');
+    const topProgressBarEl = document.getElementById('top-progress-bar');
+    const mobileProgressLabelEl = document.getElementById('mobile-progress-label');
+    const mobileProgressBarEl = document.getElementById('mobile-progress-bar');
+    const saveSyncBar = document.getElementById('save-sync-bar');
+    const saveSyncText = document.getElementById('save-sync-text');
+    const clearSaveSyncBtn = document.getElementById('clear-save-sync-btn');
+
+    const mapIframe = document.getElementById('map-iframe');
+    const mapInstructionBanner = document.getElementById('map-instruction-banner');
+    const dismissBannerBtn = document.getElementById('dismiss-banner-btn');
+    const bannerSetUrlBtn = document.getElementById('banner-set-url-btn');
+
+    // Save Modal
+    const globalDropOverlay = document.getElementById('global-drop-overlay');
+    const openSaveModalBtn = document.getElementById('open-save-modal-btn');
+    const saveModal = document.getElementById('save-modal');
+    const closeSaveModalBtn = document.getElementById('close-save-modal-btn');
+    const modalDropZone = document.getElementById('modal-drop-zone');
+    const saveFileInput = document.getElementById('save-file-input');
+    const browseSaveBtn = document.getElementById('browse-save-btn');
+    const demoScanBtn = document.getElementById('demo-scan-btn');
+    const scanProgressContainer = document.getElementById('scan-progress-container');
+    const scanStatusText = document.getElementById('scan-status-text');
+    const scanPercentText = document.getElementById('scan-percent-text');
+    const scanProgressBar = document.getElementById('scan-progress-bar');
+    const scanErrorBox = document.getElementById('scan-error-box');
+    const scanResultsBox = document.getElementById('scan-results-box');
+    const resMetaBadge = document.getElementById('res-meta-badge');
+    const resPresetCount = document.getElementById('res-preset-count');
+    const resRecipeCount = document.getElementById('res-recipe-count');
+    const resMissingCount = document.getElementById('res-missing-count');
+    const resDuration = document.getElementById('res-duration');
+    const debugSummaryPill = document.getElementById('debug-summary-pill');
+    const debugTelemetry = document.getElementById('debug-telemetry');
+    const debugMatchesTbody = document.getElementById('debug-matches-tbody');
+    const resCloseBtn = document.getElementById('res-close-btn');
+    const resShowMissingBtn = document.getElementById('res-show-missing-btn');
+
+    // URL & Reset Modals
+    const openUrlModalBtn = document.getElementById('open-url-modal-btn');
+    const urlModal = document.getElementById('url-modal');
+    const closeUrlModalBtn = document.getElementById('close-url-modal-btn');
+    const cancelUrlBtn = document.getElementById('cancel-url-btn');
+    const saveUrlBtn = document.getElementById('save-url-btn');
+    const resetUrlBtn = document.getElementById('reset-url-btn');
+    const customUrlInput = document.getElementById('custom-url-input');
+
+    const resetBtn = document.getElementById('reset-btn');
+    const resetModal = document.getElementById('reset-modal');
+    const cancelResetBtn = document.getElementById('cancel-reset-btn');
+    const confirmResetBtn = document.getElementById('confirm-reset-btn');
+
+    // ==================== RENDER FUNCTIONS ====================
+    function updateProgress() {
+      const total = WEAPONS.length;
+      const collected = collectedSet.size;
+      const pct = total > 0 ? Math.round((collected / total) * 100) : 0;
+      const text = `${collected} / ${total} Collected`;
+      topProgressLabelEl.textContent = text;
+      topProgressBarEl.style.width = `${pct}%`;
+      mobileProgressLabelEl.textContent = text;
+      mobileProgressBarEl.style.width = `${pct}%`;
+    }
+
+    function updateInSaveButtonState() {
+      const hasSave = saveMatchMap.size > 0;
+      inSaveOnlyBtn.disabled = !hasSave;
+      if (!hasSave) {
+        filterState.inSaveOnly = false;
+        inSaveOnlyBtn.className = 'px-2 py-1 rounded-md text-[11px] font-medium border border-[#2a2f3a] bg-[#0f1115] text-gray-500 opacity-50 cursor-not-allowed transition';
+      } else if (filterState.inSaveOnly) {
+        inSaveOnlyBtn.className = 'px-2 py-1 rounded-md text-[11px] font-semibold border border-[#00f0ff] bg-[#00f0ff] text-[#0f1115] transition cursor-pointer';
+      } else {
+        inSaveOnlyBtn.className = 'px-2 py-1 rounded-md text-[11px] font-medium border border-[#2a2f3a] bg-[#0f1115] text-[#00f0ff] hover:border-[#00f0ff] transition cursor-pointer';
+      }
+    }
+
+    function getFilteredWeapons() {
+      const q = filterState.search.trim().toLowerCase();
+      return WEAPONS.filter(w => {
+        if (filterState.district !== 'all' && w.district !== filterState.district) return false;
+        if (filterState.type !== 'all' && w.type !== filterState.type) return false;
+        if (filterState.missableOnly && !w.missable) return false;
+        if (filterState.hideCollected && collectedSet.has(w.id)) return false;
+        if (filterState.inSaveOnly && !saveMatchMap.has(w.id)) return false;
+        if (q) {
+          const hay = `${w.name} ${w.type} ${w.subtype} ${w.district} ${w.landmark} ${w.steps.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderList() {
+      const filtered = getFilteredWeapons();
+      visibleCountEl.textContent = `${filtered.length} shown`;
+      weaponListEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        weaponListEl.innerHTML = `
+          <div class="py-10 px-4 text-center text-xs text-gray-500">
+            No Iconic weapons match your current filters.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(w => {
+        const isCollected = collectedSet.has(w.id);
+        const matchType = saveMatchMap.get(w.id); // 'Preset' | 'Recipe' | undefined
+        const isExpanded = expandedId === w.id;
+
+        const card = document.createElement('div');
+        card.className = `rounded-lg border transition ${
+          isExpanded
+            ? 'bg-[#1c202a] border-[#fcee0a]/60'
+            : 'bg-[#0f1115] border-[#2a2f3a] hover:border-gray-600'
+        } ${isCollected ? 'opacity-65' : ''}`;
+
+        const header = document.createElement('div');
+        header.className = 'p-2.5 flex items-start gap-2.5 cursor-pointer select-none';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'custom-checkbox mt-0.5';
+        checkbox.checked = isCollected;
+        checkbox.setAttribute('aria-label', `Mark ${w.name} as collected`);
+        checkbox.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (checkbox.checked) {
+            collectedSet.add(w.id);
+          } else {
+            collectedSet.delete(w.id);
+          }
+          saveProgress();
+          updateProgress();
+          renderList();
+        });
+
+        let saveBadgeHtml = '';
+        if (matchType === 'Preset') {
+          saveBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-[#00f0ff]/15 border border-[#00f0ff]/50 text-[10px] font-semibold text-[#00f0ff]">In Save</span>`;
+        } else if (matchType === 'Recipe') {
+          saveBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-[#f59e0b]/15 border border-[#f59e0b]/50 text-[10px] font-semibold text-[#f59e0b]">Spec in Save</span>`;
+        }
+
+        const info = document.createElement('div');
+        info.className = 'flex-1 min-w-0';
+        info.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-semibold truncate ${isCollected ? 'line-through text-gray-400' : 'text-white'}">
+              ${w.name}
+            </span>
+            <svg class="w-3.5 h-3.5 text-gray-500 shrink-0 transition-transform ${isExpanded ? 'rotate-180 text-[#fcee0a]' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1">
+            <span class="px-1.5 py-0.5 rounded bg-[#161920] border border-[#2a2f3a] text-[10px] text-gray-300 font-medium">
+              ${w.type}
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-[#161920] border border-[#2a2f3a] text-[10px] text-gray-400">
+              ${w.district}
+            </span>
+            ${saveBadgeHtml}
+            ${w.missable ? `
+              <span class="px-1.5 py-0.5 rounded bg-[#ff2a55]/15 border border-[#ff2a55]/60 text-[10px] font-semibold text-[#ff2a55]">
+                [PERMANENTLY MISSABLE]
+              </span>
+            ` : ''}
+          </div>
+        `;
+
+        header.appendChild(checkbox);
+        header.appendChild(info);
+
+        header.addEventListener('click', () => {
+          expandedId = isExpanded ? null : w.id;
+          renderList();
+        });
+
+        card.appendChild(header);
+
+        if (isExpanded) {
+          const body = document.createElement('div');
+          body.className = 'px-3 pb-3 pt-1.5 border-t border-[#2a2f3a]/80 text-xs';
+          body.innerHTML = `
+            <div class="text-[11px] text-[#fcee0a] font-medium mb-1.5">
+              ${w.subtype} • <span class="text-gray-300 font-normal">${w.landmark}</span>
+            </div>
+            <ul class="list-disc pl-4 space-y-1 text-gray-300 leading-relaxed marker:text-[#fcee0a]">
+              ${w.steps.map(step => `<li>${step}</li>`).join('')}
+            </ul>
+          `;
+          card.appendChild(body);
+        }
+
+        weaponListEl.appendChild(card);
+      });
+    }
+
+    // ==================== SAVE IMPORT & DEBUG READOUT ====================
+    function getImportMode() {
+      const checked = document.querySelector('input[name="import-mode"]:checked');
+      return checked ? checked.value : 'replace';
+    }
+
+    function applyScanResults(telemetry, matches) {
+      const mode = getImportMode();
+      if (mode === 'replace') {
+        collectedSet = new Set(matches.map(m => m.weaponId));
+      } else {
+        matches.forEach(m => collectedSet.add(m.weaponId));
+      }
+
+      saveMatchMap = new Map();
+      let presetCount = 0;
+      let recipeCount = 0;
+      matches.forEach(m => {
+        saveMatchMap.set(m.weaponId, m.matchType);
+        if (m.matchType === 'Preset') presetCount++;
+        else recipeCount++;
+      });
+
+      saveProgress();
+      updateProgress();
+      updateInSaveButtonState();
+      renderList();
+
+      const missingCount = Math.max(0, WEAPONS.length - collectedSet.size);
+      resMetaBadge.textContent = `${telemetry.magic} v${telemetry.saveVersion} • Game ${telemetry.gameVersion}`;
+      resPresetCount.textContent = presetCount;
+      resRecipeCount.textContent = recipeCount;
+      resMissingCount.textContent = missingCount;
+      resDuration.textContent = `${telemetry.durationMs}ms`;
+
+      // Populate Debug Readout
+      debugSummaryPill.textContent = `${telemetry.totalChunks} chunks • ${matches.length} matched`;
+      const sizeMb = (telemetry.fileSize / (1024 * 1024)).toFixed(2);
+      const decompMb = (telemetry.totalDecompressedBytes / (1024 * 1024)).toFixed(2);
+
+      debugTelemetry.innerHTML = `
+        <div><span class="text-gray-500">File:</span> <span class="text-gray-200 truncate">${telemetry.fileName}</span></div>
+        <div><span class="text-gray-500">File Size:</span> <span class="text-gray-200">${sizeMb} MB</span></div>
+        <div><span class="text-gray-500">Header:</span> <span class="text-[#00f0ff]">${telemetry.magic} / ${telemetry.fzlcFound ? 'FZLC OK' : 'Raw'}</span></div>
+        <div><span class="text-gray-500">Compressed:</span> <span class="text-gray-200">${telemetry.compressedChunks}</span></div>
+        <div><span class="text-gray-500">Uncompressed:</span> <span class="text-gray-200">${telemetry.uncompressedChunks}</span></div>
+        <div><span class="text-gray-500">Skipped/Err:</span> <span class="${telemetry.erroredChunks > 0 ? 'text-[#f59e0b]' : 'text-gray-200'}">${telemetry.erroredChunks}</span></div>
+        <div><span class="text-gray-500">Decompressed:</span> <span class="text-gray-200">${decompMb} MB</span></div>
+        <div><span class="text-gray-500">Scan Time:</span> <span class="text-gray-200">${telemetry.durationMs} ms</span></div>
+        <div><span class="text-gray-500">Mode:</span> <span class="text-gray-200">${mode}</span></div>
+      `;
+
+      if (matches.length === 0) {
+        debugMatchesTbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-3 px-2 text-center text-gray-500 font-sans">No Iconic TweakDBIDs matched in this save.</td>
+          </tr>
+        `;
+      } else {
+        debugMatchesTbody.innerHTML = matches.map(m => {
+          const w = WEAPON_BY_ID.get(m.weaponId);
+          const badgeClass = m.matchType === 'Preset' ? 'text-[#00f0ff]' : 'text-[#f59e0b]';
+          return `
+            <tr class="hover:bg-[#161920]">
+              <td class="py-1 px-2 text-gray-200 font-sans font-medium">${w ? w.name : m.weaponId}</td>
+              <td class="py-1 px-2 ${badgeClass} font-semibold">${m.matchType}</td>
+              <td class="py-1 px-2 text-gray-400">${m.tweakStr}</td>
+              <td class="py-1 px-2 text-gray-300">${m.hexId}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      scanResultsBox.classList.remove('hidden');
+      saveSyncBar.classList.remove('hidden');
+      saveSyncText.textContent = `Save Synced: ${presetCount} owned • ${recipeCount} specs • ${missingCount} missing`;
+    }
+
+    async function handleSaveFile(file) {
+      if (!file) return;
+      saveModal.classList.remove('hidden');
+      scanErrorBox.classList.add('hidden');
+      scanResultsBox.classList.add('hidden');
+      scanProgressContainer.classList.remove('hidden');
+      scanProgressBar.style.width = '5%';
+      scanPercentText.textContent = '5%';
+      scanStatusText.textContent = `Loading ${file.name}...`;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const { telemetry, matches } = await scanCyberpunkSave(buffer, file.name, (pct, msg) => {
+          scanProgressBar.style.width = `${pct}%`;
+          scanPercentText.textContent = `${pct}%`;
+          scanStatusText.textContent = msg;
+        });
+
+        scanProgressContainer.classList.add('hidden');
+        applyScanResults(telemetry, matches);
+      } catch (err) {
+        scanProgressContainer.classList.add('hidden');
+        scanErrorBox.textContent = err.message || 'Failed to parse save file.';
+        scanErrorBox.classList.remove('hidden');
+      }
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    function toggleSidebar() {
+      const isMobile = window.innerWidth < 768;
+      if (isMobile) {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        sidebar.classList.toggle('-translate-x-full', !isClosed);
+        mobileBackdrop.classList.toggle('hidden', !isClosed);
+      } else {
+        sidebar.classList.toggle('hidden');
+      }
+    }
+
+    toggleSidebarBtn.addEventListener('click', toggleSidebar);
+    mobileBackdrop.addEventListener('click', toggleSidebar);
+
+    searchInput.addEventListener('input', (e) => {
+      filterState.search = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !filterState.search);
+      renderList();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      filterState.search = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderList();
+    });
+
+    districtFilter.addEventListener('change', (e) => {
+      filterState.district = e.target.value;
+      renderList();
+    });
+
+    typeFilter.addEventListener('change', (e) => {
+      filterState.type = e.target.value;
+      renderList();
+    });
+
+    missableToggleBtn.addEventListener('click', () => {
+      filterState.missableOnly = !filterState.missableOnly;
+      missableToggleBtn.classList.toggle('bg-[#ff2a55]', filterState.missableOnly);
+      missableToggleBtn.classList.toggle('text-white', filterState.missableOnly);
+      missableToggleBtn.classList.toggle('border-[#ff2a55]', filterState.missableOnly);
+      missableToggleBtn.classList.toggle('bg-[#0f1115]', !filterState.missableOnly);
+      missableToggleBtn.classList.toggle('text-gray-300', !filterState.missableOnly);
+      missableToggleBtn.classList.toggle('border-[#2a2f3a]', !filterState.missableOnly);
+      renderList();
+    });
+
+    function setHideCollected(val) {
+      filterState.hideCollected = val;
+      hideCollectedBtn.classList.toggle('bg-[#fcee0a]', val);
+      hideCollectedBtn.classList.toggle('text-[#0f1115]', val);
+      hideCollectedBtn.classList.toggle('border-[#fcee0a]', val);
+      hideCollectedBtn.classList.toggle('font-semibold', val);
+      hideCollectedBtn.classList.toggle('bg-[#0f1115]', !val);
+      hideCollectedBtn.classList.toggle('text-gray-300', !val);
+      hideCollectedBtn.classList.toggle('border-[#2a2f3a]', !val);
+      renderList();
+    }
+
+    hideCollectedBtn.addEventListener('click', () => setHideCollected(!filterState.hideCollected));
+
+    inSaveOnlyBtn.addEventListener('click', () => {
+      if (saveMatchMap.size === 0) return;
+      filterState.inSaveOnly = !filterState.inSaveOnly;
+      updateInSaveButtonState();
+      renderList();
+    });
+
+    clearSaveSyncBtn.addEventListener('click', () => {
+      saveMatchMap.clear();
+      saveSyncBar.classList.add('hidden');
+      updateInSaveButtonState();
+      renderList();
+    });
+
+    dismissBannerBtn.addEventListener('click', () => mapInstructionBanner.classList.add('hidden'));
+    bannerSetUrlBtn.addEventListener('click', () => {
+      urlModal.classList.remove('hidden');
+      customUrlInput.focus();
+    });
+
+    // Global Drag-and-Drop
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      globalDropOverlay.classList.remove('hidden');
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) globalDropOverlay.classList.add('hidden');
+    });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      globalDropOverlay.classList.add('hidden');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleSaveFile(file);
+    });
+
+    // Save Modal Controls
+    openSaveModalBtn.addEventListener('click', () => saveModal.classList.remove('hidden'));
+    closeSaveModalBtn.addEventListener('click', () => saveModal.classList.add('hidden'));
+    resCloseBtn.addEventListener('click', () => saveModal.classList.add('hidden'));
+    resShowMissingBtn.addEventListener('click', () => {
+      setHideCollected(true);
+      saveModal.classList.add('hidden');
+    });
+
+    browseSaveBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      saveFileInput.click();
+    });
+    modalDropZone.addEventListener('click', () => saveFileInput.click());
+    saveFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleSaveFile(file);
+      saveFileInput.value = '';
+    });
+
+    // Demo / Test Scan button (simulates a realistic mid-game Patch 2.51 save)
+    demoScanBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      scanErrorBox.classList.add('hidden');
+      scanResultsBox.classList.add('hidden');
+      scanProgressContainer.classList.remove('hidden');
+
+      for (let p = 15; p <= 100; p += 17) {
+        scanProgressBar.style.width = `${p}%`;
+        scanPercentText.textContent = `${p}%`;
+        scanStatusText.textContent = p < 100 ? `Simulating CSAV/FZLC scan (${p}%)...` : 'Finalizing demo scan...';
+        await new Promise(r => setTimeout(r, 40));
+      }
+
+      scanProgressContainer.classList.add('hidden');
+
+      const demoSpecs = [
+        { id: 'dying-night', type: 'Preset', str: 'Items.Preset_Lexington_Wilson' },
+        { id: 'kongou', type: 'Preset', str: 'Items.Preset_Liberty_Yorinobu' },
+        { id: 'satori', type: 'Preset', str: 'Items.Preset_Katana_Saburo' },
+        { id: 'nehan', type: 'Preset', str: 'Items.Preset_Tanto_Saburo' },
+        { id: 'lizzie', type: 'Preset', str: 'Items.Preset_Omaha_Suzie' },
+        { id: 'fenrir', type: 'Preset', str: 'Items.Preset_Saratoga_Maelstrom' },
+        { id: 'errata', type: 'Preset', str: 'Items.Preset_Katana_Thermal' },
+        { id: 'guts', type: 'Preset', str: 'Items.Preset_Carnage_Edgerunners' },
+        { id: 'overwatch', type: 'Preset', str: 'Items.Preset_Grad_Panam' },
+        { id: 'sihil', type: 'Preset', str: 'Items.Preset_Sword_Sihil' },
+        { id: 'boar-carver', type: 'Preset', str: 'Items.Preset_Knife_Boar_Carver' },
+        { id: 'her-majesty', type: 'Preset', str: 'Items.Preset_Unity_Agent' },
+        { id: 'carmen', type: 'Preset', str: 'Items.Preset_Ajax_Amazon' },
+        { id: 'comrades-hammer', type: 'Recipe', str: 'Items.Recipe_Preset_Burya_Comrade' },
+        { id: 'buzzsaw', type: 'Recipe', str: 'Items.Recipe_Preset_Pulsar_Buzzsaw' },
+        { id: 'erebus', type: 'Recipe', str: 'Items.Recipe_Preset_Borg4a_HauntedGun' },
+        { id: 'ozobs-nose', type: 'Recipe', str: 'Items.Recipe_Preset_Grenade_Ozob' }
+      ];
+
+      const demoMatches = demoSpecs.map(item => {
+        const { crc, byteLen } = crc32Utf8(item.str);
+        return {
+          weaponId: item.id,
+          matchType: item.type,
+          tweakStr: item.str,
+          hexId: formatTweakDBHex(crc, byteLen)
+        };
+      });
+
+      applyScanResults(
+        {
+          fileName: 'Demo_MidGame_Patch251_sav.dat',
+          fileSize: 6.42 * 1024 * 1024,
+          magic: 'VASC',
+          saveVersion: 263,
+          gameVersion: 2510,
+          fzlcFound: true,
+          totalChunks: 48,
+          compressedChunks: 45,
+          uncompressedChunks: 3,
+          erroredChunks: 0,
+          totalDecompressedBytes: 24.8 * 1024 * 1024,
+          durationMs: 142
+        },
+        demoMatches
+      );
+    });
+
+    // Custom Map URL Modal
+    function closeUrlModal() {
+      urlModal.classList.add('hidden');
+    }
+    openUrlModalBtn.addEventListener('click', () => {
+      urlModal.classList.remove('hidden');
+      customUrlInput.focus();
+    });
+    closeUrlModalBtn.addEventListener('click', closeUrlModal);
+    cancelUrlBtn.addEventListener('click', closeUrlModal);
+    saveUrlBtn.addEventListener('click', () => {
+      const val = customUrlInput.value.trim();
+      if (val && (val.startsWith('http://') || val.startsWith('https://'))) {
+        try { localStorage.setItem(MAP_URL_STORAGE_KEY, val); } catch (e) {}
+        mapIframe.src = val;
+        closeUrlModal();
+      }
+    });
+    resetUrlBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(MAP_URL_STORAGE_KEY); } catch (e) {}
+      customUrlInput.value = '';
+      mapIframe.src = DEFAULT_MAP_URL;
+      closeUrlModal();
+    });
+
+    // Reset Progress Modal
+    resetBtn.addEventListener('click', () => resetModal.classList.remove('hidden'));
+    cancelResetBtn.addEventListener('click', () => resetModal.classList.add('hidden'));
+    confirmResetBtn.addEventListener('click', () => {
+      collectedSet.clear();
+      saveMatchMap.clear();
+      saveSyncBar.classList.add('hidden');
+      saveProgress();
+      updateProgress();
+      updateInSaveButtonState();
+      renderList();
+      resetModal.classList.add('hidden');
+    });
+
+    // ==================== INITIALIZE ====================
+    window.addEventListener('load', () => {
+      loadProgress();
+      loadCustomMapUrl();
+      updateProgress();
+      updateInSaveButtonState();
+      renderList();
+      if (window.innerWidth < 768) {
+        sidebar.classList.add('-translate-x-full');
+      }
+    });
+  </script>
+</body>
+</html>
